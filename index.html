@@ -436,6 +436,7 @@ function viewDashboard(){
       <span style="display:flex;align-items:center;gap:8px">
         <label class="chk" style="margin:0"><input type="checkbox" data-quickpay="${x.s.id}|${x.id}" ${x.bezahlt?"checked":""}> bezahlt</label>
         <input type="date" data-quickpaydate="${x.s.id}|${x.id}" value="${x.bezahltAm||today()}" style="width:140px" ${x.bezahlt?"":"disabled"}>
+        <button data-donequick="${x.s.id}|${x.id}" title="Als erledigt markieren, ohne Notizen einzutragen">✓ Ohne Notizen</button>
         <button class="primary" data-nachber="${x.s.id}|${x.id}">Nachbereiten</button>
       </span></div>`).join("")}
     ${ueberfaellig.length>5?`<div><small>… und ${ueberfaellig.length-5} weitere</small></div>`:""}
@@ -814,6 +815,12 @@ function bind(){
     const x=(st.sessions||[]).find(o=>o.id===xid); if(!x) return;
     sessionModal(st,x,true);   // Status im Dialog schon auf "erledigt"
   });
+  document.querySelectorAll("[data-donequick]").forEach(b=>b.onclick=async()=>{
+    const [sid,xid]=b.dataset.donequick.split("|");
+    const st=students().find(o=>o.id===sid); if(!st) return;
+    const x=(st.sessions||[]).find(o=>o.id===xid); if(!x) return;
+    x.status="erledigt"; await save(); render();
+  });
   document.querySelectorAll("[data-quickpay]").forEach(c=>c.onchange=async()=>{
     const [sid,xid]=c.dataset.quickpay.split("|");
     const st=students().find(o=>o.id===sid); if(!st) return;
@@ -821,8 +828,12 @@ function bind(){
     const dateInp=document.querySelector(`[data-quickpaydate="${c.dataset.quickpay}"]`);
     x.bezahlt=c.checked;
     x.bezahltAm=c.checked?(dateInp?.value||today()):"";
+    /* Bei Privat reicht "bezahlt" als Beleg, dass die Stunde stattfand –
+       zählt automatisch als erledigt, ohne extra Klick auf Nachbereiten. */
+    if(c.checked&&(st.vermittlung||"Privat")==="Privat"&&x.status==="geplant") x.status="erledigt";
     if(dateInp) dateInp.disabled=!c.checked;
     await save();
+    if(x.status==="erledigt") render();
   });
   document.querySelectorAll("[data-quickpaydate]").forEach(inp=>inp.onchange=async()=>{
     const [sid,xid]=inp.dataset.quickpaydate.split("|");
