@@ -447,7 +447,8 @@ async function autoCalSync(force){
     const von=new Date(d0.getTime()-90*864e5).toISOString(), bis=new Date(d0.getTime()+366*864e5).toISOString();
     const items=await gcalEvents(von,bis,tutorCal());
     if(DB!==db) return;                                  // zwischendurch gesperrt
-    const evs=items.filter(e=>e.transparency!=="transparent"&&e.start&&!selfDeclined(e))
+    const evs=items.filter(e=>e.start&&!selfDeclined(e))   // "Frei"-Termine zählen im Nachhilfe-Kalender trotzdem
+     
       .map(gcalToEv).filter(Boolean).sort((a,b)=>a.ts-b.ts);
     const ign=(DB.calIgnore||[]).map(x=>x.toLowerCase()), g={}, amb=new Set(), seen=calSeen();
     let added=0, dirty=false;
@@ -1568,15 +1569,17 @@ const dayMid=k=>{ const [y,m,d]=k.split("-").map(Number); return bDate(y,m,d,0,0
    "busy" ist die anonymisierte, zusammengefuehrte Liste ohne Titel – die
    einzige Quelle fuer freie Slots UND fuer den Bild-Export an Schüler. */
 async function gBusyDetailed(timeMin,timeMax){
-  const per=await Promise.all(availIds().map(id=>gcalEvents(timeMin,timeMax,id)));
+  const ids=availIds(), tut=tutorCal();
+  const per=await Promise.all(ids.map(id=>gcalEvents(timeMin,timeMax,id)));
   const named=[];
-  per.flat().forEach(e=>{
-    if(e.transparency==="transparent") return;          // "Frei" blockiert nicht
+  per.forEach((evs,ci)=>evs.forEach(e=>{
+    // Nachhilfe-Kalender: jeder Termin ist belegt, auch wenn er in Google auf "Frei" steht.
+    if(e.transparency==="transparent"&&ids[ci]!==tut) return;   // sonst: "Frei" blockiert nicht
     const s=e.start.dateTime?new Date(e.start.dateTime):(e.start.date?dayMid(e.start.date):null);
     const en=e.end&&e.end.dateTime?new Date(e.end.dateTime):(e.end&&e.end.date?dayMid(e.end.date):null);
     if(!s||!en||isNaN(s)||isNaN(en)||en<=s) return;
     named.push({start:s.toISOString(),end:en.toISOString(),label:e.summary||"belegt"});
-  });
+  }));
   named.sort((a,b)=>a.start.localeCompare(b.start));
   const busy=[];
   named.forEach(iv=>{
