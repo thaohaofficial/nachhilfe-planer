@@ -92,6 +92,18 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .mtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
 .mtab th,.mtab td{padding:4px 6px;text-align:right;border-top:1px solid var(--line)}
 .mtab th:first-child,.mtab td:first-child{text-align:left}
+.ecal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.ecal .wd{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
+.ecal .day{min-height:74px;padding:4px 5px;text-align:left;border-radius:8px;background:var(--panel2);border:1px solid var(--line);display:flex;flex-direction:column;gap:1px;font-size:11px;cursor:pointer;overflow:hidden}
+.ecal .day.empty{background:transparent;border-color:transparent;cursor:default}
+.ecal .day.today{outline:2px solid var(--accent)}
+.ecal .day.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ecal .day.open{border-left:4px solid var(--bad)}
+.ecal .day.paid{border-left:4px solid var(--ok)}
+.ecal .day .dn{font-size:12px;color:var(--muted)}
+.ecal .day .tot{font-size:13px;font-weight:700}
+.ecal .day i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
+@media(max-width:640px){.ecal{gap:2px}.ecal .day{min-height:58px;padding:3px}.ecal .day .sub{display:none}}
 @media print{header,aside,.tabs,button{display:none!important}main{display:block}.card{border:none;page-break-inside:avoid}}
 </style>
 </head>
@@ -651,10 +663,11 @@ function viewDashboard(){
 let earnView="einnahmen", earnYear=today().slice(0,4);
 function earnTabs(){
   return `<div class="tabs"><button data-etab="einnahmen" class="${earnView==="einnahmen"?"active":""}">💶 Einnahmen</button>
+    <button data-etab="tag" class="${earnView==="tag"?"active":""}">📅 Tageseinnahmen</button>
     <button data-etab="ausgaben" class="${earnView==="ausgaben"?"active":""}">🧾 Ausgaben &amp; Auswertung</button></div>`;
 }
 function viewEarnings(){
-  return earnTabs()+(earnView==="ausgaben"?viewExpenses():viewIncome());
+  return earnTabs()+(earnView==="ausgaben"?viewExpenses():earnView==="tag"?viewDaily():viewIncome());
 }
 function viewIncome(){
   const all=[];
@@ -731,6 +744,75 @@ function viewIncome(){
         </div>
       </div>`;
     }).join("")}</div></div>`; })():""}`;
+}
+
+/* ---------- Tageseinnahmen: Monatskalender (Mo–So), Leistungsdatum = Stichtag ---------- */
+let eMonth=today().slice(0,7), eDay="";
+const WTAGE=["Mo","Di","Mi","Do","Fr","Sa","So"];
+const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const kfmt=n=>String(Math.round(n*100)/100).replace(".",",");
+function dayIncome(prefix){
+  const days={};
+  const d=k=>(days[k] ||= {sess:[],job:[]});
+  students().forEach(s=>(s.sessions||[]).filter(x=>x.status==="erledigt"&&(x.datum||"").startsWith(prefix)).forEach(x=>d(x.datum).sess.push({...x,s})));
+  jobs().filter(x=>(x.datum||"").startsWith(prefix)).forEach(x=>d(x.datum).job.push(x));
+  return days;
+}
+function viewDaily(){
+  const [Y,M]=eMonth.split("-").map(Number);
+  const days=dayIncome(eMonth), all=Object.values(days);
+  const sN=all.flatMap(v=>v.sess), jN=all.flatMap(v=>v.job), alle=sN.concat(jN);
+  const tot=summe(alle), paid=summe(alle.filter(x=>x.bezahlt)), open=tot-paid;
+  const years=new Set([String(Y),today().slice(0,4)]);
+  students().forEach(s=>(s.sessions||[]).forEach(x=>x.datum&&years.add(x.datum.slice(0,4)))); jobs().forEach(x=>x.datum&&years.add(x.datum.slice(0,4)));
+  const lead=(new Date(Y,M-1,1).getDay()+6)%7, n=new Date(Y,M,0).getDate(), heute=today();
+  let cells=WTAGE.map(w=>`<div class="wd">${w}</div>`).join("")+`<div class="day empty"></div>`.repeat(lead);
+  for(let i=1;i<=n;i++){
+    const k=`${eMonth}-${pad(i)}`, v=days[k], su=v?summe(v.sess):0, ju=v?summe(v.job):0;
+    const xs=v?v.sess.concat(v.job):[], o=xs.some(x=>!x.bezahlt);
+    cells+=`<button type="button" class="day ${xs.length?(o?"open":"paid"):""} ${k===heute?"today":""} ${k===eDay?"sel":""}" data-eday="${k}" aria-label="${deDate(k)}${xs.length?": "+eur(su+ju)+(o?" (offen)":""):""}">
+      <span class="dn">${i}</span>${xs.length?`<span class="tot">${kfmt(su+ju)} €</span>
+      ${v.sess.length?`<span class="sub"><i style="background:var(--accent)"></i>${kfmt(su)}</span>`:""}
+      ${v.job.length?`<span class="sub"><i style="background:var(--warn)"></i>${kfmt(ju)}</span>`:""}
+      ${o?`<span class="sub" style="color:var(--bad)">● offen</span>`:""}`:""}</button>`;
+  }
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">📅 Tageseinnahmen</h2>
+      <div class="row">
+        <button id="calPrev" title="Vorheriger Monat">‹</button>
+        <select id="calMon" style="width:auto">${MONATE_LANG.map((m,i)=>`<option value="${i+1}" ${i+1===M?"selected":""}>${m}</option>`).join("")}</select>
+        <select id="calYear" style="width:auto">${[...years].sort().reverse().map(y=>`<option ${+y===Y?"selected":""}>${y}</option>`).join("")}</select>
+        <button id="calNext" title="Nächster Monat">›</button>
+        <button id="calToday">Heute</button>
+      </div>
+    </div>
+    <div class="kpi" style="margin-top:12px">
+      <div><small>Verdient ${MONATE_LANG[M-1]} ${Y}</small><b>${eur(tot)}</b></div>
+      <div><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)"></i> Nachhilfe</small><b>${eur(summe(sN))}</b><small>${sN.length} Std</small></div>
+      <div><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn)"></i> ${esc(jobCfg().name)}</small><b>${eur(summe(jN))}</b><small>${jN.length} Einsätze</small></div>
+      <div><small>Bezahlt</small><b style="color:var(--ok)">${eur(paid)}</b></div>
+      <div><small>Noch offen</small><b style="color:${open>0.004?"var(--bad)":"inherit"}">${eur(open)}</b></div>
+    </div>
+    <div class="ecal" id="ecal">${cells}</div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Nachhilfe</span><span><i style="background:var(--warn)"></i>Nebentätigkeit</span>
+      <span><i style="background:var(--bad)"></i>Zahlung offen</span><span><i style="background:var(--ok)"></i>alles bezahlt</span></div>
+  </div>
+  ${eDay.startsWith(eMonth)?dayDetail(eDay,days[eDay]):`<div class="card"><div class="empty">Tag anklicken für Details.</div></div>`}`;
+}
+function dayDetail(k,v){
+  v=v||{sess:[],job:[]};
+  const row=(label,sub,x,pay)=>`<div class="row" style="justify-content:space-between;gap:12px">
+    <span>${label}<br><small>${sub}</small></span>
+    <span><b>${eur(x.preis)}</b> <span class="pill ${x.bezahlt?"ok":"warn"}" ${pay}>${x.bezahlt?"bezahlt":"offen"}</span></span></div>`;
+  const su=summe(v.sess), ju=summe(v.job);
+  return `<div class="card" id="dayDetail"><div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">${deDate(k)} · ${eur(su+ju)}</h3><small>${v.sess.length+v.job.length} Einträge</small></div>
+    ${v.sess.length?`<h4 style="margin:12px 0 4px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)"></i> Nachhilfe · ${eur(su)}</h4><div class="list">
+      ${v.sess.map(x=>row(`<a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a> ${esc(x.uhrzeit||"")}`,`${x.dauer||60} min · ${esc(x.s.vermittlung||"Privat")}`,x,"")).join("")}</div>`:""}
+    ${v.job.length?`<h4 style="margin:12px 0 4px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn)"></i> ${esc(jobCfg().name)} · ${eur(ju)}</h4><div class="list">
+      ${v.job.map(x=>row(esc(x.notiz||jobCfg().name)+" "+esc(x.uhrzeit||""),`${x.dauer||60} min`,x,"")).join("")}</div>`:""}
+    ${v.sess.length+v.job.length?"":`<div class="empty">Keine Einnahmen an diesem Tag.</div>`}</div>`;
 }
 
 /* ---------- Ausgaben, Jahresauswertung, Steuer-Export ---------- */
@@ -1155,6 +1237,14 @@ function bind(){
   on("bannerBackup",()=>$("exportBtn").click());
   on("bannerCal",()=>{ sel=STUD; render(); });
   document.querySelectorAll("[data-etab]").forEach(b=>b.onclick=()=>{earnView=b.dataset.etab;render()});
+  const calGo=(y,m)=>{ eMonth=`${y}-${pad(m)}`; eDay=""; render(); };
+  const cm=()=>eMonth.split("-").map(Number);
+  on("calPrev",()=>{ let [y,m]=cm(); m--; if(m<1){m=12;y--;} calGo(y,m); });
+  on("calNext",()=>{ let [y,m]=cm(); m++; if(m>12){m=1;y++;} calGo(y,m); });
+  on("calToday",()=>{ eMonth=today().slice(0,7); eDay=today(); render(); });
+  const cmo=$("calMon"); if(cmo) cmo.onchange=()=>calGo(cm()[0],+cmo.value);
+  const cye=$("calYear"); if(cye) cye.onchange=()=>calGo(+cye.value,cm()[1]);
+  document.querySelectorAll("[data-eday]").forEach(b=>b.onclick=()=>{ eDay=b.dataset.eday; render(); });
   const ysel=$("yearSel"); if(ysel) ysel.onchange=()=>{earnYear=ysel.value;render()};
   on("taxExport",taxExport);
   on("newExp",()=>expModal(null));
