@@ -93,7 +93,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .mtab th,.mtab td{padding:4px 6px;text-align:right;border-top:1px solid var(--line)}
 .mtab th:first-child,.mtab td:first-child{text-align:left}
 .incomplete{font-size:12px;cursor:help}
-.ecal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.ecal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(56px,.9fr);gap:4px;margin-top:10px}
+.ecal .wsum{background:transparent;border:1px dashed var(--line);cursor:default}
 .ecal .wd{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
 .ecal .day{min-height:74px;padding:4px 5px;text-align:left;border-radius:8px;background:var(--panel2);border:1px solid var(--line);display:flex;flex-direction:column;gap:1px;font-size:11px;cursor:pointer;overflow:hidden}
 .ecal .day.empty{background:transparent;border-color:transparent;cursor:default}
@@ -104,7 +105,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ecal .day .dn{font-size:12px;color:var(--muted)}
 .ecal .day .tot{font-size:13px;font-weight:700}
 .ecal .day i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
-@media(max-width:640px){.ecal{gap:2px}.ecal .day{min-height:58px;padding:3px}.ecal .day .sub{display:none}}
+@media(max-width:640px){.ecal{gap:2px}.ecal .day{min-height:58px;padding:3px}.ecal .day .sub{display:none}.ecal .wsum .sub{display:block}}
 @media print{header,aside,.tabs,button{display:none!important}main{display:block}.card{border:none;page-break-inside:avoid}}
 </style>
 </head>
@@ -646,10 +647,21 @@ function terminThemen(x){
   return gesetzt.length?gesetzt:t.filter(o=>o.status!=="sicher").slice(0,4);
 }
 
+/* Verdient = alle aktiven Stunden (erledigt UND geplant); abgesagte zählen nicht. Steuer/CSV: weiter nur bezahlt. */
+const zaehlt=x=>x.status!=="abgesagt";
+const vorbei=x=>(x.datum||"")<=today();                                   // heute oder früher -> "Bezahlt?" fragen
+/* Schnell-Abfrage "Bezahlt? Ja": ref = "s|schülerId|stundeId" oder "j|jobId" */
+const bezBtn=ref=>`<button type="button" class="primary" data-qpay="${ref}" title="Als bezahlt abhaken (heute)">Bezahlt? Ja</button>`;
+function unpaidDue(){
+  const out=[];
+  students().forEach(s=>(s.sessions||[]).filter(x=>zaehlt(x)&&!x.bezahlt&&vorbei(x)).forEach(x=>out.push({datum:x.datum,uhr:x.uhrzeit||"",titel:dispName(s),sub:`${x.dauer||60} min`,preis:+x.preis||0,ref:`s|${s.id}|${x.id}`})));
+  jobs().filter(x=>!x.bezahlt&&vorbei(x)).forEach(x=>out.push({datum:x.datum,uhr:x.uhrzeit||"",titel:"🌸 "+jobCfg().name,sub:`${x.dauer||60} min`,preis:+x.preis||0,ref:`j|${x.id}`}));
+  return out.sort((a,b)=>(b.datum+b.uhr).localeCompare(a.datum+a.uhr));
+}
 function viewDashboard(){
   const all=[];
   students().forEach(s=>(s.sessions||[]).forEach(x=>all.push({...x,s})));
-  const done=all.filter(x=>x.status==="erledigt");
+  const done=all.filter(zaehlt);
   const heute=today(), m=heute.slice(0,7);
   const p=done.filter(x=>x.datum.startsWith(m));
 
@@ -674,7 +686,7 @@ function viewDashboard(){
     </div>
     <div class="kpi" style="margin-top:12px">
       <div><small>Stunden diesen Monat</small><b>${p.length}</b><small>${stdFmt(zeitstunden(p))} Zeitstunden</small></div>
-      <div><small>Verdient diesen Monat</small><b>${eur(summe(p))}</b><small>davon bezahlt: ${eur(summe(p.filter(x=>x.bezahlt)))}</small></div>
+      <div><small>Verdient diesen Monat</small><b>${eur(summe(p))}</b><small>davon bezahlt: ${eur(summe(p.filter(x=>x.bezahlt)))} · <span style="color:var(--bad)">offen: ${eur(summe(p.filter(x=>!x.bezahlt)))}</span></small></div>
       <div><small>Aktive Schüler</small><b>${students().filter(s=>s.aktiv!==false).length}</b><small>${geplant.length} Termine geplant</small></div>
       ${(()=>{ const t=today(), ms=yearStats(t.slice(0,4)), i=+t.slice(5,7)-1, g=ms.gew[i];
         return `<div id="kpiProfit" style="cursor:pointer" title="Zur Ausgaben-Auswertung"><small>Ausgaben ${MONATE[i]}</small><b>${eur(ms.exp[i])}</b><small>Einnahmen bezahlt: ${eur(ms.inc[i])}</small></div>
@@ -725,7 +737,7 @@ function viewEarnings(){
 function viewIncome(){
   const all=[];
   students().forEach(s=>(s.sessions||[]).forEach(x=>all.push({...x,s})));
-  const done=all.filter(x=>x.status==="erledigt");
+  const done=all.filter(zaehlt);
   const heute=today(), m=heute.slice(0,7), y=heute.slice(0,4);
   const filt={monat:x=>x.datum.startsWith(m),jahr:x=>x.datum.startsWith(y),gesamt:()=>true}[dashPeriod];
   const p=done.filter(filt);
@@ -751,9 +763,16 @@ function viewIncome(){
     </div>
     <div class="kpi" style="margin-top:12px">
       <div><small>Stunden ${labelP}</small><b>${p.length}</b><small>${stdFmt(zeitstunden(p))} Zeitstunden</small></div>
-      <div><small>Verdient ${labelP}</small><b>${eur(summe(p))}</b><small>davon bezahlt: ${eur(summe(p.filter(x=>x.bezahlt)))}</small></div>
+      <div><small>Verdient ${labelP}</small><b>${eur(summe(p))}</b><small>davon bezahlt: ${eur(summe(p.filter(x=>x.bezahlt)))} · offen: ${eur(summe(p.filter(x=>!x.bezahlt)))}</small></div>
       <div id="kpiOpen" style="cursor:pointer" title="Klicken: Zahlungen abhaken"><small>Offen (unbezahlt) ›</small><b style="color:${offenGeld?"var(--bad)":"inherit"}">${eur(offenGeld)}</b><small>über alle Zeiträume</small></div>
     </div>
+    ${(()=>{ const u=unpaidDue(); if(!u.length) return "";
+      return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <b>Bezahlt? <span class="pill warn">${u.length} offen · ${eur(u.reduce((a,x)=>a+x.preis,0))}</span></b>
+      <div class="list" style="margin-top:6px">${u.slice(0,8).map(x=>`<div class="row" style="justify-content:space-between;gap:10px">
+        <span>${deDate(x.datum)} ${esc(x.uhr)} · ${esc(x.titel)} <small>${esc(x.sub)}</small></span>
+        <span><b>${eur(x.preis)}</b> ${bezBtn(x.ref)}</span></div>`).join("")}</div>
+      ${u.length>8?`<small>… und ${u.length-8} weitere – oben auf „Offen“ klicken.</small>`:""}</div>`; })()}
     ${(()=>{ const jc=jobCfg(), jp=jobs().filter(filt);
       if(!jobs().length) return "";
       return `<div class="row" style="justify-content:space-between;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
@@ -807,7 +826,7 @@ const kfmt=n=>String(Math.round(n*100)/100).replace(".",",");
 function dayIncome(prefix){
   const days={};
   const d=k=>(days[k] ||= {sess:[],job:[]});
-  students().forEach(s=>(s.sessions||[]).filter(x=>x.status==="erledigt"&&(x.datum||"").startsWith(prefix)).forEach(x=>d(x.datum).sess.push({...x,s})));
+  students().forEach(s=>(s.sessions||[]).filter(x=>zaehlt(x)&&(x.datum||"").startsWith(prefix)).forEach(x=>d(x.datum).sess.push({...x,s})));
   jobs().filter(x=>(x.datum||"").startsWith(prefix)).forEach(x=>d(x.datum).job.push(x));
   return days;
 }
@@ -819,15 +838,24 @@ function viewDaily(){
   const years=new Set([String(Y),today().slice(0,4)]);
   students().forEach(s=>(s.sessions||[]).forEach(x=>x.datum&&years.add(x.datum.slice(0,4)))); jobs().forEach(x=>x.datum&&years.add(x.datum.slice(0,4)));
   const lead=(new Date(Y,M-1,1).getDay()+6)%7, n=new Date(Y,M,0).getDate(), heute=today();
-  let cells=WTAGE.map(w=>`<div class="wd">${w}</div>`).join("")+`<div class="day empty"></div>`.repeat(lead);
+  const wk=d=>{ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const n=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-n);
+    return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7); };
+  let cells=WTAGE.map(w=>`<div class="wd">${w}</div>`).join("")+`<div class="wd">Woche</div>`;
+  let wkTot=0, wkPaid=0, wkCnt=0, col=lead;
+  cells+=`<div class="day empty"></div>`.repeat(lead);
+  const wkCell=(d)=>`<div class="day wsum" data-wk="${wk(d)}"><span class="dn">KW ${wk(d)}</span>${wkCnt?`<span class="tot">${kfmt(wkTot)} €</span>
+      <span class="sub">${kfmt(wkPaid)} bez.</span>${wkTot-wkPaid>0.004?`<span class="sub" style="color:var(--bad)">${kfmt(wkTot-wkPaid)} offen</span>`:""}`:""}</div>`;
   for(let i=1;i<=n;i++){
     const k=`${eMonth}-${pad(i)}`, v=days[k], su=v?summe(v.sess):0, ju=v?summe(v.job):0;
     const xs=v?v.sess.concat(v.job):[], o=xs.some(x=>!x.bezahlt);
+    wkTot+=su+ju; wkPaid+=summe(xs.filter(x=>x.bezahlt)); wkCnt+=xs.length;
     cells+=`<button type="button" class="day ${xs.length?(o?"open":"paid"):""} ${k===heute?"today":""} ${k===eDay?"sel":""}" data-eday="${k}" aria-label="${deDate(k)}${xs.length?": "+eur(su+ju)+(o?" (offen)":""):""}">
       <span class="dn">${i}</span>${xs.length?`<span class="tot">${kfmt(su+ju)} €</span>
       ${v.sess.length?`<span class="sub"><i style="background:var(--accent)"></i>${kfmt(su)}</span>`:""}
       ${v.job.length?`<span class="sub"><i style="background:var(--warn)"></i>${kfmt(ju)}</span>`:""}
       ${o?`<span class="sub" style="color:var(--bad)">● offen</span>`:""}`:""}</button>`;
+    col++;
+    if(col===7||i===n){ if(col<7) cells+=`<div class="day empty"></div>`.repeat(7-col); cells+=wkCell(new Date(Y,M-1,i)); col=0; wkTot=wkPaid=wkCnt=0; }
   }
   return `<div class="card">
     <div class="row" style="justify-content:space-between">
@@ -855,16 +883,17 @@ function viewDaily(){
 }
 function dayDetail(k,v){
   v=v||{sess:[],job:[]};
-  const row=(label,sub,x,pay)=>`<div class="row" style="justify-content:space-between;gap:12px">
-    <span>${label}<br><small>${sub}</small></span>
-    <span><b>${eur(x.preis)}</b> <span class="pill ${x.bezahlt?"ok":"warn"}" ${pay}>${x.bezahlt?"bezahlt":"offen"}</span></span></div>`;
+  const row=(label,sub,x,ref)=>`<div class="row" style="justify-content:space-between;gap:12px">
+    <span>${label}<br><small>${sub}${x.status==="geplant"?" · <span class='pill acc'>geplant</span>":""}</small></span>
+    <span><b>${eur(x.preis)}</b> <span class="pill ${x.bezahlt?"ok":"warn"}">${x.bezahlt?"bezahlt":"noch offen"}</span>
+    ${!x.bezahlt&&vorbei({datum:k})?bezBtn(ref):""}</span></div>`;
   const su=summe(v.sess), ju=summe(v.job);
   return `<div class="card" id="dayDetail"><div class="row" style="justify-content:space-between">
       <h3 style="margin:0">${deDate(k)} · ${eur(su+ju)}</h3><small>${v.sess.length+v.job.length} Einträge</small></div>
     ${v.sess.length?`<h4 style="margin:12px 0 4px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)"></i> Nachhilfe · ${eur(su)}</h4><div class="list">
-      ${v.sess.map(x=>row(`<a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a>${unvollst(x.s)} ${esc(x.uhrzeit||"")}`,`${x.dauer||60} min · ${esc(x.s.vermittlung||"Privat")}`,x,"")).join("")}</div>`:""}
+      ${v.sess.map(x=>row(`<a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a>${unvollst(x.s)} ${esc(x.uhrzeit||"")}`,`${x.dauer||60} min · ${esc(x.s.vermittlung||"Privat")}`,x,`s|${x.s.id}|${x.id}`)).join("")}</div>`:""}
     ${v.job.length?`<h4 style="margin:12px 0 4px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn)"></i> ${esc(jobCfg().name)} · ${eur(ju)}</h4><div class="list">
-      ${v.job.map(x=>row(esc(x.notiz||jobCfg().name)+" "+esc(x.uhrzeit||""),`${x.dauer||60} min`,x,"")).join("")}</div>`:""}
+      ${v.job.map(x=>row(esc(x.notiz||jobCfg().name)+" "+esc(x.uhrzeit||""),`${x.dauer||60} min`,x,`j|${x.id}`)).join("")}</div>`:""}
     ${v.sess.length+v.job.length?"":`<div class="empty">Keine Einnahmen an diesem Tag.</div>`}</div>`;
 }
 
@@ -879,7 +908,7 @@ const zahlDatum=x=>/^\d{4}-\d{2}-\d{2}/.test(x.bezahltAm||"")?x.bezahltAm:(x.dat
 const kuerzelOf=s=>s.kuerzel||(s.name||"").split(" ").filter(Boolean).map(w=>w[0]).join("").toUpperCase()||"–";
 function paidIncome(){
   const out=[];
-  students().forEach(s=>(s.sessions||[]).filter(x=>x.status==="erledigt"&&x.bezahlt).forEach(x=>
+  students().forEach(s=>(s.sessions||[]).filter(x=>zaehlt(x)&&x.bezahlt).forEach(x=>
     out.push({quelle:"Nachhilfe",detail:kuerzelOf(s)+" · "+(s.vermittlung||"Privat"),datum:x.datum,bezahltAm:zahlDatum(x),betrag:+x.preis||0})));
   jobs().filter(x=>x.bezahlt).forEach(x=>
     out.push({quelle:"Nebentätigkeit",detail:jobCfg().name,datum:x.datum,bezahltAm:zahlDatum(x),betrag:+x.preis||0}));
@@ -1021,7 +1050,7 @@ function taxExport(){
 /* ---------- Zahlungen abhaken (aus dem Dashboard-Feld "Offen") ---------- */
 function payModal(){
   const eintraege=[];
-  students().forEach(s=>(s.sessions||[]).filter(x=>x.status==="erledigt").forEach(x=>
+  students().forEach(s=>(s.sessions||[]).filter(zaehlt).forEach(x=>
     eintraege.push({id:`s|${s.id}|${x.id}`,datum:x.datum,titel:dispName(s),
       sub:`${x.dauer||60} min${x.uhrzeit?" · "+x.uhrzeit:""}`,preis:+x.preis||0,bezahlt:!!x.bezahlt,ref:x})));
   jobs().forEach(x=>eintraege.push({id:`j|${x.id}`,datum:x.datum,titel:"🌸 "+jobCfg().name,
@@ -1188,8 +1217,8 @@ function tabSess(s){
     ${list.length?list.map(x=>`<div>
       <div class="row" style="justify-content:space-between">
         <b>${deDate(x.datum)} ${esc(x.uhrzeit||"")}</b>
-        <span>${x.status==="geplant"?'<span class="pill acc">geplant</span>':'<span class="pill ok">erledigt</span>'}
-        ${x.status==="erledigt"?`<span class="pill ${x.bezahlt?"ok":"warn"}">${x.bezahlt?"bezahlt":"offen"}</span>`:""}
+        <span>${x.status==="geplant"?'<span class="pill acc">geplant</span>':x.status==="abgesagt"?'<span class="pill">abgesagt</span>':'<span class="pill ok">erledigt</span>'}
+        ${zaehlt(x)?`<span class="pill ${x.bezahlt?"ok":"warn"}">${x.bezahlt?"bezahlt":"offen"}</span>`:""}
         <button class="ghost" data-edit="${x.id}">✎</button><button class="ghost danger" data-delsess="${x.id}">✕</button></span>
       </div>
       ${x.inhalt?`<div><small>Behandelt:</small> ${esc(x.inhalt)}</div>`:""}
@@ -1217,7 +1246,7 @@ function tabTopics(s){
 }
 
 function tabBill(s){
-  const done=sessionsSorted(s,"erledigt");
+  const done=sessionsSorted(s).filter(zaehlt);
   const monate={};done.forEach(x=>{const m=x.datum.slice(0,7);(monate[m] ||= []).push(x)});
   const offen=done.filter(x=>!x.bezahlt);
   const ohnePreis=(s.sessions||[]).filter(x=>!(+x.preis)&&!x.bezahlt);
@@ -1253,6 +1282,10 @@ function bind(){
   const ko=$("kpiOpen"); if(ko) ko.onclick=payModal;
   ["kpiProfit","kpiProfit2"].forEach(id=>{ const e=$(id); if(e) e.onclick=()=>{ sel=EARN; earnView="ausgaben"; earnYear=today().slice(0,4); render(); }; });
   const ge=$("gotoEarn"); if(ge) ge.onclick=e=>{ e.preventDefault(); sel=EARN; render(); };
+  document.querySelectorAll("[data-qpay]").forEach(b=>b.onclick=async()=>{
+    const [t,a,c]=b.dataset.qpay.split("|"); let x;
+    if(t==="s"){ const st=students().find(o=>o.id===a); x=st&&(st.sessions||[]).find(o=>o.id===c); } else x=jobs().find(o=>o.id===a);
+    if(!x) return; x.bezahlt=true; x.bezahltAm=today(); await save(); render(); });
   document.querySelectorAll("[data-nachber]").forEach(b=>b.onclick=()=>{
     const [sid,xid]=b.dataset.nachber.split("|");
     const st=students().find(o=>o.id===sid); if(!st) return;
@@ -1340,7 +1373,7 @@ function bind(){
   document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=async()=>{
     const x=s.sessions.find(y=>y.id===b.dataset.pay);x.bezahlt=!x.bezahlt;x.bezahltAm=x.bezahlt?today():"";await save();render()});
   document.querySelectorAll("[data-payall]").forEach(b=>b.onclick=async()=>{
-    s.sessions.filter(x=>x.status==="erledigt"&&x.datum.startsWith(b.dataset.payall)).forEach(x=>{x.bezahlt=true;x.bezahltAm=x.bezahltAm||today();});await save();render()});
+    s.sessions.filter(x=>zaehlt(x)&&x.datum.startsWith(b.dataset.payall)).forEach(x=>{x.bezahlt=true;x.bezahltAm=x.bezahltAm||today();});await save();render()});
 }
 
 function studentModal(s,pre,after){
@@ -1369,7 +1402,7 @@ function sessionModal(s,x,nachbereiten){
     `<div class="grid2">
       <div>${fld("Datum","datum",v.datum,"date")}</div><div>${fld("Uhrzeit","uhrzeit",v.uhrzeit,"time")}</div>
       <div>${fld("Dauer (min)","dauer",v.dauer,"number")}</div>
-      <div>${sel_("Status","status",v.status,[["geplant","geplant"],["erledigt","erledigt"]])}</div>
+      <div>${sel_("Status","status",v.status,[["geplant","geplant"],["erledigt","erledigt"],["abgesagt","abgesagt (zählt nicht)"]])}</div>
      </div>
      <p><small><b>erledigt</b> = nachbereitet: zählt in Stunden/Umsatz und verschwindet aus „Noch nicht nachbereitet".</small></p>
      ${area("Behandelt / gemacht","inhalt",v.inhalt)}
