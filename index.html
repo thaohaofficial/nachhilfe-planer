@@ -158,6 +158,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <button data-nav="home">🏠 Übersicht</button>
     <button data-nav="stud">👥 Schüler</button>
     <button data-nav="earn" id="earnBtn" title="Einnahmen im Überblick">💶 Einnahmen</button>
+    <button data-nav="tax" id="taxNavBtn" title="Steuer-Schätzung">🧾 Steuern</button>
     <button data-nav="avail" id="availBtn" title="Wochenverfügbarkeit anzeigen">🗓 Verfügbarkeit</button>
     <button data-nav="job" id="jobNavBtn">🌸 <span id="jobNavName">Nebentätigkeit</span></button>
   </nav>
@@ -377,14 +378,14 @@ const sel_=(l,n,v,opts)=>`<label>${l}</label><select name="${n}">${opts.map(o=>`
 
 /* ========== Render ========== */
 const JOB="__job__";
-const EARN="__earn__";
+const EARN="__earn__", TAX="__tax__";
 const VERMITTLUNGEN=["Privat","TutorSpace","CleverCoach"];
 function jobCfg(){ return {name:DB.jobName||"Nebentätigkeit", satz:+DB.jobSatz||10, keys:DB.jobKeys||""}; }
 function jobs(){ return DB.jobs ||= []; }
 
 function render(){
   renderNav();
-  $("content").innerHTML = sel===JOB ? viewJobs() : sel===AVAIL ? viewAvailability() : sel===EARN ? viewEarnings()
+  $("content").innerHTML = sel===JOB ? viewJobs() : sel===AVAIL ? viewAvailability() : sel===EARN ? viewEarnings() : sel===TAX ? viewTax()
     : sel===STUD ? viewStudents()
     : (sel&&stu() ? viewStudent(stu()) : viewDashboard());
   bind();
@@ -393,12 +394,12 @@ function render(){
 }
 const STUD="__stud__";
 function renderNav(){
-  const cur=sel===JOB?"job":sel===AVAIL?"avail":sel===EARN?"earn":(sel===STUD||(sel&&stu()))?"stud":"home";
+  const cur=sel===JOB?"job":sel===AVAIL?"avail":sel===EARN?"earn":sel===TAX?"tax":(sel===STUD||(sel&&stu()))?"stud":"home";
   document.querySelectorAll("#nav [data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===cur));
   $("jobNavName").textContent=jobCfg().name;
 }
 document.querySelectorAll("#nav [data-nav]").forEach(b=>b.onclick=()=>{
-  sel={home:null,stud:STUD,earn:EARN,avail:AVAIL,job:JOB}[b.dataset.nav]; tab="uebersicht"; render(); });
+  sel={home:null,stud:STUD,earn:EARN,tax:TAX,avail:AVAIL,job:JOB}[b.dataset.nav]; tab="uebersicht"; render(); });
 
 /* Erledigte Stunden eines Schülers (Zeitstunden). */
 const hoursOf=s=>zeitstunden((s.sessions||[]).filter(x=>x.status==="erledigt"));
@@ -897,6 +898,70 @@ function dayDetail(k,v){
     ${v.sess.length+v.job.length?"":`<div class="empty">Keine Einnahmen an diesem Tag.</div>`}</div>`;
 }
 
+
+/* ---------- Steuern: grobe Schätzung (Einzelveranlagung), Formel § 32a EStG 2026 ---------- */
+const TAX_FIELDS=[["vor","Bereits geleistete Steuer-Vorauszahlungen (€)"],["sonst","Sonstige steuerpflichtige Einkünfte (€)"],["vorsorge","Abziehbare Vorsorge-/Sonderausgaben, z. B. Kranken- und Rentenversicherung (€)"]];
+const taxCfg=y=>(DB.taxYears&&DB.taxYears[y])||{};
+function estTarif(zvE){
+  const x=Math.floor(Math.max(0,zvE)); let t;
+  if(x<=12348) t=0;
+  else if(x<=17799){ const y=(x-12348)/10000; t=(914.51*y+1400)*y; }
+  else if(x<=69878){ const z=(x-17799)/10000; t=(173.10*z+2397)*z+1034.87; }
+  else if(x<=277825) t=0.42*x-11135.63;
+  else t=0.45*x-19470.38;
+  return Math.floor(t);
+}
+function taxCalc(y){
+  const st=yearStats(y), c=taxCfg(y);
+  const inc=paidIncome().filter(x=>x.bezahltAm.startsWith(y));
+  const nh=inc.filter(x=>x.quelle==="Nachhilfe").reduce((a,x)=>a+x.betrag,0), job=inc.filter(x=>x.quelle!=="Nachhilfe").reduce((a,x)=>a+x.betrag,0);
+  let offen=0;
+  students().forEach(s=>(s.sessions||[]).filter(x=>zaehlt(x)&&!x.bezahlt&&(x.datum||"").startsWith(y)).forEach(x=>offen+=+x.preis||0));
+  jobs().filter(x=>!x.bezahlt&&(x.datum||"").startsWith(y)).forEach(x=>offen+=+x.preis||0);
+  const vor=num(c.vor), sonst=num(c.sonst), vorsorge=num(c.vorsorge), kist=num(c.kist);
+  const gewinn=st.gewT, zvE=Math.max(0,Math.floor(gewinn+sonst-vorsorge));
+  const est=estTarif(zvE), kirche=Math.round(est*kist)/100, gesamt=est+kirche, diff=gesamt-vor;
+  return {st,nh,job,offen,vor,sonst,vorsorge,kist,gewinn,zvE,est,kirche,gesamt,diff};
+}
+function viewTax(){
+  const y=earnYear, ys=new Set([today().slice(0,4),y]);
+  paidIncome().forEach(x=>ys.add(x.bezahltAm.slice(0,4))); expenses().forEach(x=>x.datum&&ys.add(x.datum.slice(0,4)));
+  const t=taxCalc(y), c=taxCfg(y), col=v=>v<0?"var(--bad)":"var(--ok)";
+  const inp=([k,l])=>`<div><label>${l}</label><input type="number" step="0.01" min="0" data-tax="${k}" value="${esc(c[k]??(k==="vor"?"":0))}" placeholder="0"></div>`;
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">🧾 Steuern ${y}</h2>
+      <div class="row"><select id="yearSel" style="width:auto">${[...ys].sort().reverse().map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select>
+        <button class="primary" id="taxExport">Steuer-Export (CSV)</button></div>
+    </div>
+    <div class="kpi" style="margin-top:12px">
+      <div><small>Einnahmen bezahlt</small><b>${eur(t.st.incT)}</b><small>Nachhilfe ${eur(t.nh)} · Nebentätigkeit ${eur(t.job)}</small></div>
+      <div><small>Abziehbare Ausgaben</small><b>${eur(t.st.expT)}</b></div>
+      <div><small>Gewinn (bezahlt − Ausgaben)</small><b style="color:${col(t.gewinn)}">${eur(t.gewinn)}</b></div>
+    </div>
+    <p><small>Info: Gewinn inklusive noch offener Stunden ${y}: <b>${eur(t.gewinn+t.offen)}</b> (offen: ${eur(t.offen)}) – steuerlich zählt nur, was bezahlt ist.</small></p>
+  </div>
+  <div class="card"><h3>Eckdaten ${y}</h3>
+    <div class="grid2" style="margin-top:8px">${TAX_FIELDS.map(inp).join("")}
+      <div><label>Kirchensteuer</label><select data-tax="kist">${[["0","Keine (0 %)"],["8","8 %"],["9","9 %"]].map(([v,l])=>`<option value="${v}" ${String(c.kist??0)===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
+    <p><small>Wird pro Jahr im verschlüsselten Tresor gespeichert.</small></p>
+  </div>
+  <div class="card"><h3>Schätzung</h3>
+    <table class="mtab">
+      <tr><td>Gewinn</td><td>${eur(t.gewinn)}</td></tr>
+      <tr><td>+ sonstige Einkünfte</td><td>${eur(t.sonst)}</td></tr>
+      <tr><td>− Vorsorge-/Sonderausgaben</td><td>${eur(t.vorsorge)}</td></tr>
+      <tr><td><b>Zu versteuerndes Einkommen (gerundet)</b></td><td><b>${eur(t.zvE)}</b></td></tr>
+      <tr><td>Einkommensteuer (§ 32a EStG 2026)</td><td>${eur(t.est)}</td></tr>
+      <tr><td>Kirchensteuer (${t.kist} %)</td><td>${eur(t.kirche)}</td></tr>
+      <tr><td>− bereits geleistete Vorauszahlungen</td><td>${eur(t.vor)}</td></tr>
+    </table>
+    <div class="kpi" style="margin-top:12px"><div><small>${t.diff>=0?"Voraussichtliche Nachzahlung":"Voraussichtliche Erstattung"}</small>
+      <b id="taxResult" style="color:${t.diff>0?"var(--bad)":"var(--ok)"}">${eur(Math.abs(t.diff))}</b></div></div>
+    <p><small>⚠️ Grobe Schätzung (Einzelveranlagung), ersetzt keine Steuerberatung. Ohne Solidaritätszuschlag, Freibeträge für Kinder, Gewerbesteuer und Umsatzsteuer; Tarif 2026 für alle Jahre.</small></p>
+  </div>`;
+}
+
 /* ---------- Ausgaben, Jahresauswertung, Steuer-Export ---------- */
 const EXP_CATS=["Material","Software & Tools","KI-Dienste","Sonstiges"];
 const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
@@ -1333,6 +1398,9 @@ function bind(){
   document.querySelectorAll("[data-eday]").forEach(b=>b.onclick=()=>{ eDay=b.dataset.eday; render(); });
   const ysel=$("yearSel"); if(ysel) ysel.onchange=()=>{earnYear=ysel.value;render()};
   on("taxExport",taxExport);
+  document.querySelectorAll("[data-tax]").forEach(e=>e.onchange=async()=>{
+    ((DB.taxYears ||= {})[earnYear] ||= {})[e.dataset.tax]=e.dataset.tax==="kist"?e.value:r2(num(e.value));
+    await save(); render(); });
   on("newExp",()=>expModal(null));
   document.querySelectorAll("[data-expedit]").forEach(b=>b.onclick=()=>expModal(expenses().find(x=>x.id===b.dataset.expedit)));
   document.querySelectorAll("[data-expdel]").forEach(b=>b.onclick=async()=>{
