@@ -169,7 +169,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 "use strict";
 /* ========== Krypto (WebCrypto: PBKDF2 + AES-GCM) ========== */
 const VKEY="np_vault_v1", PWKEY="np_pw_v1", ITER=250000;
-const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+/* Bytes -> Base64 ohne Spread: String.fromCharCode(...bytes) sprengt bei grossen
+   Listen den Aufrufspeicher ("Maximum call stack size exceeded"). Gleiche Ausgabe wie vorher. */
+function bin(b){
+  const u=b instanceof Uint8Array?b:new Uint8Array(b);
+  let s=""; for(let i=0;i<u.length;i+=0x4000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x4000));
+  return s;
+}
+const b64=b=>btoa(bin(b));
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 
 async function deriveKey(pw,salt){
@@ -408,7 +415,7 @@ function viewStudents(){
    jede Google-Termin-Nummer, die einmal übernommen wurde – auch wenn die Stunde
    später gelöscht wird, entsteht sie nicht erneut. */
 let calUnk={ts:0,last:"",groups:{},amb:[],err:"",busy:false,added:0};
-let calTimer=null;
+let calTimer=null, syncRunning=false;                    // Lauf-Sperre: nie zwei Abrufe gleichzeitig
 const CAL_SYNC_MS=5*60000;
 const normSum=t=>(t||"").trim().replace(/\s+/g," ");
 const calSeen=()=>(DB.calSeen ||= {});
@@ -430,7 +437,8 @@ function matchStudentStrict(summary){
 const hasUid=e=>students().some(s=>(s.sessions||[]).some(x=>x.icsUid===e.uid));
 
 async function autoCalSync(force){
-  if(!DB||!KEY||!gsaOn()||!tutorCal()||calUnk.busy) return;
+  if(syncRunning||!DB||!KEY||!gsaOn()||!tutorCal()) return;
+  syncRunning=true;
   const db=DB; calUnk.busy=true; setCalStat();
   let changed=false;
   try{
@@ -469,11 +477,11 @@ async function autoCalSync(force){
     changed=added>0||oldKeys!==Object.keys(g).sort().join("|")+"#"+[...amb].sort().join("|")||!!calUnk.err;
     calUnk.err=""; calUnk.ts=Date.now(); calUnk.added=added;
     const n=new Date(); calUnk.last=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
-    if(dirty||added) await save();
+    if(dirty||added){ try{ await save(); }catch(e){ throw new Error("Speichern fehlgeschlagen: "+e.message); } }
   }catch(err){
     if(DB!==db) return;
     changed=calUnk.err!==err.message; calUnk.err=err.message;
-  }finally{ calUnk.busy=false; }
+  }finally{ calUnk.busy=false; syncRunning=false; }
   if(!DB) return;
   if(changed&&!$("dlg").open&&(sel===null||sel===STUD)) render(); else setCalStat();
 }
@@ -517,7 +525,6 @@ function renderCalUnknown(){
     ${calUnk.amb.length?`<p class="pill warn" style="display:inline-block">Unklare Zuordnung (mehrere passende Schüler), nicht importiert: ${calUnk.amb.map(esc).join(", ")}
     – bitte über 📅 Kalender → Termine abrufen zuordnen.</p>`:""}</div>`;
   $("calUnkReload").onclick=()=>autoCalSync(true);
-  if(!calUnk.last&&!calUnk.busy&&!calUnk.err) autoCalSync(true);
   document.querySelectorAll("[data-unkadd]").forEach(b=>b.onclick=()=>{
     const k=keys[+b.dataset.unkadd], evs=g[k];
     const last=evs[evs.length-1];
@@ -1360,7 +1367,7 @@ function parseICS(txt){
   const out=[]; let c=null;
   for(const l of lines){
     if(/^BEGIN:VEVENT/i.test(l)){ c={ex:[]}; continue; }
-    if(/^END:VEVENT/i.test(l)){ if(c&&c.start) out.push(...expand(c)); c=null; continue; }
+    if(/^END:VEVENT/i.test(l)){ if(c&&c.start) for(const x of expand(c)) out.push(x); c=null; continue; }
     if(!c) continue;
     const i=l.indexOf(":"); if(i<0) continue;
     const key=l.slice(0,i).toUpperCase(), val=l.slice(i+1), name=key.split(";")[0];
@@ -1483,7 +1490,7 @@ const gsaIds=()=>{ const c=gsa()||{}; const ids=(c.calIds||[]).filter(Boolean);
   return t?[t]:GCAL_DEF.calIds.slice(); };
 const tutorCal=()=>((gsa()||{}).tutorCalId||"").trim()||GCAL_DEF.tutorCalId||gsaIds()[0]||"";
 
-const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64u=buf=>btoa(bin(buf)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const b64uStr=t=>b64u(new TextEncoder().encode(t));
 function pemToDer(pem){
   const b=String(pem).replace(/\\n/g,"\n").replace(/-----[^-]+-----/g,"").replace(/\s+/g,"");
@@ -1529,10 +1536,16 @@ async function gCalendars(){
 
 /* Einzeltermine eines Kalenders; Serien sind bereits aufgelöst. */
 async function gcalEvents(timeMin,timeMax,calId){
-  const q=new URLSearchParams({timeMin,timeMax,singleEvents:"true",orderBy:"startTime",
-    maxResults:"2500",timeZone:TZ_,fields:"items(id,summary,start,end,status,transparency)"});
-  const j=await gFetch(`${GAPI}/calendars/${encodeURIComponent(calId)}/events?${q}`);
-  return (j.items||[]).filter(e=>e.status!=="cancelled");
+  const out=[]; let pageToken="";
+  for(let page=0;page<40;page++){                        // Seiten à max. 2500, Obergrenze 100.000 Termine
+    const q=new URLSearchParams({timeMin,timeMax,singleEvents:"true",orderBy:"startTime",
+      maxResults:"2500",timeZone:TZ_,fields:"nextPageToken,items(id,summary,start,end,status,transparency)"});
+    if(pageToken) q.set("pageToken",pageToken);
+    const j=await gFetch(`${GAPI}/calendars/${encodeURIComponent(calId)}/events?${q}`);
+    for(const e of (j.items||[])) if(e.status!=="cancelled") out.push(e);
+    pageToken=j.nextPageToken||""; if(!pageToken) break;
+  }
+  return out;
 }
 
 const dayMid=k=>{ const [y,m,d]=k.split("-").map(Number); return bDate(y,m,d,0,0); };
