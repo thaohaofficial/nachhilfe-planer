@@ -7,6 +7,15 @@
 <!-- Favicon inline, damit es auch beim Öffnen als Datei (file://) erscheint -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20width=%2264%22%20height=%2264%22>%20<defs>%20<linearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22>%20<stop%20offset=%220%22%20stop-color=%22%235b8cff%22/>%20<stop%20offset=%221%22%20stop-color=%22%232f5fe0%22/>%20</linearGradient>%20</defs>%20<rect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22url%28%23g%29%22/>%20<path%20d=%22M32%2014%2059%2026%2032%2038%205%2026z%22%20fill=%22%23fff%22/>%20<path%20d=%22M17%2031.5V42c0%204.1%206.7%207.4%2015%207.4s15-3.3%2015-7.4V31.5L32%2040z%22%20fill=%22%23fff%22%20opacity=%22.72%22/>%20<path%20d=%22M55.5%2028v12%22%20stroke=%22%23fff%22%20stroke-width=%222.8%22%20stroke-linecap=%22round%22/>%20<circle%20cx=%2255.5%22%20cy=%2244.5%22%20r=%223.4%22%20fill=%22%23fff%22/>%20</svg>">
 <link rel="apple-touch-icon" href="icon.png">
+<!-- Web-App (Safari: Teilen > Zum Dock hinzufügen; Chrome/Edge: Installieren) -->
+<meta name="application-name" content="Tutoring-Dashboard">
+<meta name="apple-mobile-web-app-title" content="Nachhilfe">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#3b6ef5">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tutoring-Dashboard%22%2C%22short_name%22%3A%22Nachhilfe%22%2C%22start_url%22%3A%22.%2Findex.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2312151a%22%2C%22theme_color%22%3A%22%233b6ef5%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22icon.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%252064%252064%2522%2520width%3D%252264%2522%2520height%3D%252264%2522%3E%2520%3Cdefs%3E%2520%3ClinearGradient%2520id%3D%2522g%2522%2520x1%3D%25220%2522%2520y1%3D%25220%2522%2520x2%3D%25220%2522%2520y2%3D%25221%2522%3E%2520%3Cstop%2520offset%3D%25220%2522%2520stop-color%3D%2522%25235b8cff%2522%2F%3E%2520%3Cstop%2520offset%3D%25221%2522%2520stop-color%3D%2522%25232f5fe0%2522%2F%3E%2520%3C%2FlinearGradient%3E%2520%3C%2Fdefs%3E%2520%3Crect%2520width%3D%252264%2522%2520height%3D%252264%2522%2520rx%3D%252215%2522%2520fill%3D%2522url%2528%2523g%2529%2522%2F%3E%2520%3Cpath%2520d%3D%2522M32%252014%252059%252026%252032%252038%25205%252026z%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3Cpath%2520d%3D%2522M17%252031.5V42c0%25204.1%25206.7%25207.4%252015%25207.4s15-3.3%252015-7.4V31.5L32%252040z%2522%2520fill%3D%2522%2523fff%2522%2520opacity%3D%2522.72%2522%2F%3E%2520%3Cpath%2520d%3D%2522M55.5%252028v12%2522%2520stroke%3D%2522%2523fff%2522%2520stroke-width%3D%25222.8%2522%2520stroke-linecap%3D%2522round%2522%2F%3E%2520%3Ccircle%2520cx%3D%252255.5%2522%2520cy%3D%252244.5%2522%2520r%3D%25223.4%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
 <style>
 :root{
   --bg:#f6f7f9; --panel:#ffffff; --panel2:#f0f2f5; --text:#14181f; --muted:#6b7480;
@@ -106,6 +115,42 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ecal .day .tot{font-size:13px;font-weight:700}
 .ecal .day i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
 @media(max-width:640px){.ecal{gap:2px}.ecal .day{min-height:58px;padding:3px}.ecal .day .sub{display:none}.ecal .wsum .sub{display:block}}
+/* ruhigere Kopfzeile + ⚙️-Menü */
+header{gap:6px;padding:8px 18px;border-bottom-color:transparent;box-shadow:0 1px 0 var(--line)}
+header .brand{margin-right:14px}
+.nav{gap:2px}
+.nav button{padding:6px 12px;font-weight:500}
+header>button{border-color:transparent;background:transparent;color:var(--muted)}
+header>button:hover{background:var(--panel2);color:var(--text)}
+details.menu{position:relative}
+details.menu>summary{list-style:none;cursor:pointer;padding:6px 10px;border-radius:8px;color:var(--muted);user-select:none}
+details.menu>summary::-webkit-details-marker{display:none}
+details.menu>summary:hover,details.menu[open]>summary{background:var(--panel2);color:var(--text)}
+.menubox{position:absolute;right:0;top:calc(100% + 6px);min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:20}
+.menubox button,.menubox a{border:none;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font:inherit;cursor:pointer}
+.menubox button:hover,.menubox a:hover{background:var(--panel2)}
+.menubox button.primary{background:var(--accent);color:#fff}
+/* ruhige Übersicht */
+.kpi4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.kpi4>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi4>div[id]{cursor:pointer}.kpi4>div[id]:hover{border-color:var(--accent)}
+.kpi4 .lbl{font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.kpi4 b{font-size:26px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.kpi4 small{font-size:13px}
+.dash2{display:grid;gap:20px;align-items:start}
+@media(min-width:1000px){.dash2.two{grid-template-columns:1fr 1fr}}
+.dash2 .card{padding:20px 22px;border-radius:16px;margin:0}
+.dash2 .card h3{font-weight:600;margin-bottom:10px}
+.dash2 .list>div{padding:10px 0;border-top:1px solid var(--line)}.dash2 .list>div:first-child{border-top:none}
+/* Widget-Modus */
+body.widget header{display:none}
+body.widget main{max-width:420px;padding:10px}
+.wd{display:flex;flex-direction:column;gap:10px}
+.wd .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.wd .tile .lbl{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.wd .tile b{font-size:18px;font-weight:600}
+.wd .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wd .row{gap:8px}
 @media print{header,aside,.tabs,button{display:none!important}main{display:block}.card{border:none;page-break-inside:avoid}}
 </style>
 </head>
@@ -164,11 +209,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </nav>
   <span class="sp"></span>
   <button id="calBtn" title="Termine aus Kalender-Datei (.ics) importieren">📅 Kalender</button>
-  <button id="discreetBtn" title="Namen ausblenden (nur Kürzel)">🕶 Diskret</button>
-  <a href="https://tutoring-plattform.vercel.app/admin" target="_blank" rel="noopener noreferrer" class="pill" title="Zur Tutoring Plattform (Buchungen, Schüler-/Eltern-Zugang)" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">🧑‍🏫 Plattform</a>
-  <button id="exportBtn">Backup</button>
-  <button id="pwChangeBtn" title="Master-Passwort ändern">🔑 Passwort</button>
+  <button id="widgetBtn" title="Kompakter Widget-Modus (auch über #widget in der Adresse)">🪟 Widget</button>
   <button id="lockNow">🔒 Sperren</button>
+  <details class="menu" id="moreMenu"><summary title="Weitere Funktionen" aria-label="Weitere Funktionen">⚙️</summary>
+    <div class="menubox">
+      <button id="discreetBtn" title="Namen ausblenden (nur Kürzel)">🕶 Diskret</button>
+      <a href="https://tutoring-plattform.vercel.app/admin" target="_blank" rel="noopener noreferrer" title="Zur Tutoring Plattform (Buchungen, Schüler-/Eltern-Zugang)">🧑‍🏫 Plattform</a>
+      <button id="exportBtn">💾 Backup</button>
+      <button id="pwChangeBtn" title="Master-Passwort ändern">🔑 Passwort</button>
+    </div></details>
 </header>
 <main>
   <section id="content"></section>
@@ -335,7 +384,7 @@ async function migrateDefaults(){
 }
 async function openApp(){
   $("lock").classList.add("hidden"); $("app").classList.remove("hidden");
-  sel=null; tab="uebersicht"; await migrateDefaults(); render(); resetLockTimer(); startCalSync();
+  sel=null; tab="uebersicht"; await migrateDefaults(); widgetMode=location.hash==="#widget"; document.body.classList.toggle("widget",widgetMode); render(); resetLockTimer(); startCalSync();
 }
 function lock(){
   stopCalSync();
@@ -383,8 +432,31 @@ const VERMITTLUNGEN=["Privat","TutorSpace","CleverCoach"];
 function jobCfg(){ return {name:DB.jobName||"Nebentätigkeit", satz:+DB.jobSatz||10, keys:DB.jobKeys||""}; }
 function jobs(){ return DB.jobs ||= []; }
 
+let widgetMode=false;
+function setWidget(on){ widgetMode=!!on; document.body.classList.toggle("widget",widgetMode);
+  try{ history.replaceState(null,"",widgetMode?"#widget":location.pathname+location.search); }catch{}
+  if(DB) render(); }
+function viewWidget(){
+  const heute=today(), all=[];
+  students().forEach(s=>(s.sessions||[]).filter(zaehlt).forEach(x=>all.push({...x,s})));
+  const tod=all.filter(x=>x.datum===heute).sort((a,b)=>(a.uhrzeit||"").localeCompare(b.uhrzeit||""));
+  const jt=jobs().filter(x=>x.datum===heute&&zaehlt(x));
+  const nxt=all.filter(x=>x.status==="geplant"&&!istVorbei(x)).sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||"")))[0];
+  const m=heute.slice(0,7), p=all.filter(x=>x.datum.startsWith(m)), ms=yearStats(heute.slice(0,4)), mi=+heute.slice(5,7)-1, g=ms.gew[mi];
+  const row=(titel,sub,x,ref)=>`<div class="row" style="justify-content:space-between"><span>${titel}<br><small>${sub}</small></span>
+    <span><b>${eur(x.preis)}</b> ${x.bezahlt?'<span class="pill ok">bezahlt</span>':bezBtn(ref)}</span></div>`;
+  return `<div class="wd">
+    <div class="tile"><span class="lbl">Nächster Termin</span><br>${nxt?`<b>${nxt.datum===heute?"Heute":deDate(nxt.datum).slice(0,6)} ${esc(nxt.uhrzeit||"")}</b><br><small>${esc(dispName(nxt.s))} · ${nxt.dauer||60} min</small>`:`<small>Keine geplanten Termine</small>`}</div>
+    <div class="tile"><span class="lbl">Heute</span>
+      <div class="list" style="margin-top:6px">${tod.length||jt.length?tod.map(x=>row(`${esc(x.uhrzeit||"")} ${esc(dispName(x.s))}`,`${x.dauer||60} min`,x,`s|${x.s.id}|${x.id}`)).join("")
+        +jt.map(x=>row(`🌸 ${esc(jobCfg().name)}`,`${x.dauer||60} min`,x,`j|${x.id}`)).join(""):`<small>Keine Stunden heute</small>`}</div></div>
+    <div class="two"><div class="tile"><span class="lbl">Verdient</span><br><b>${eur(summe(p))}</b><br><small>offen ${eur(summe(p.filter(x=>!x.bezahlt)))}</small></div>
+      <div class="tile"><span class="lbl">Gewinn</span><br><b style="color:${g<0?"var(--bad)":"var(--ok)"}">${eur(g)}</b></div></div>
+    <div class="row"><button class="primary" id="widgetOff" style="flex:1">Zur Vollansicht</button><button id="widgetLock" title="Sperren">🔒</button></div></div>`;
+}
 function render(){
   renderNav();
+  if(widgetMode){ $("content").innerHTML=viewWidget(); bind(); return; }
   $("content").innerHTML = sel===JOB ? viewJobs() : sel===AVAIL ? viewAvailability() : sel===EARN ? viewEarnings() : sel===TAX ? viewTax()
     : sel===STUD ? viewStudents()
     : (sel&&stu() ? viewStudent(stu()) : viewDashboard());
@@ -679,21 +751,21 @@ function viewDashboard(){
     <div class="row" style="justify-content:space-between"><span>📅 <b>${calWaiting()} neue${calWaiting()===1?"r Name":" Namen"} im Kalender</b> –
     noch nicht in der Schülerliste, wartet auf deine Entscheidung.</span>
     <button class="primary" id="bannerCal">Zur Entscheidung</button></div></div>`:"";
+  const ms=yearStats(heute.slice(0,4)), mi=+heute.slice(5,7)-1, gewM=ms.gew[mi];
+  const todayN=done.filter(x=>x.datum===heute).length, nxt=upcoming[0];
+  const nxtTxt=nxt?(nxt.datum===heute?"Heute ":WTAGE[(new Date(nxt.datum+"T12:00").getDay()+6)%7]+" "+deDate(nxt.datum).slice(0,6)+" ")+esc(nxt.uhrzeit||""):"–";
+  const fehlend=students().filter(s=>fehlt(s).length).length, aufg=ueberfaellig.length+fehlend;
   return backupBanner+calBanner+`
-  <div class="card">
-    <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">Übersicht <small id="calStat" style="font-weight:400;margin-left:10px">${calStatHTML()}</small></h2>
-      <a href="#" id="gotoEarn"><small>💶 Alle Einnahmen ansehen ›</small></a>
-    </div>
-    <div class="kpi" style="margin-top:12px">
-      <div><small>Stunden diesen Monat</small><b>${p.length}</b><small>${stdFmt(zeitstunden(p))} Zeitstunden</small></div>
-      <div><small>Verdient diesen Monat</small><b>${eur(summe(p))}</b><small>davon bezahlt: ${eur(summe(p.filter(x=>x.bezahlt)))} · <span style="color:var(--bad)">offen: ${eur(summe(p.filter(x=>!x.bezahlt)))}</span></small></div>
-      <div><small>Aktive Schüler</small><b>${students().filter(s=>s.aktiv!==false).length}</b><small>${geplant.length} Termine geplant</small></div>
-      ${(()=>{ const t=today(), ms=yearStats(t.slice(0,4)), i=+t.slice(5,7)-1, g=ms.gew[i];
-        return `<div id="kpiProfit" style="cursor:pointer" title="Zur Ausgaben-Auswertung"><small>Ausgaben ${MONATE[i]}</small><b>${eur(ms.exp[i])}</b><small>Einnahmen bezahlt: ${eur(ms.inc[i])}</small></div>
-        <div id="kpiProfit2" style="cursor:pointer" title="Zur Ausgaben-Auswertung"><small>Gewinn ${MONATE[i]}</small><b style="color:${g<0?"var(--bad)":"var(--ok)"}">${eur(g)}</b><small>bezahlt − Ausgaben</small></div>`; })()}
-    </div>
+  <div class="row" style="justify-content:space-between;margin:2px 4px 14px"><h2 style="margin:0">Übersicht</h2>
+    <small id="calStat">${calStatHTML()}</small></div>
+  <div class="kpi4">
+    <div><span class="lbl">Nächster Termin</span><b>${nxtTxt}</b><small>${nxt?esc(dispName(nxt.s)):"Keine geplanten Termine"} · heute ${todayN} Stunde${todayN===1?"":"n"}</small></div>
+    <div id="kpiEarn" title="Zu den Einnahmen"><span class="lbl">Verdient im Monat</span><b>${eur(summe(p))}</b><small>bezahlt ${eur(summe(p.filter(x=>x.bezahlt)))} · <span style="color:var(--bad)">offen ${eur(summe(p.filter(x=>!x.bezahlt)))}</span></small></div>
+    <div id="kpiProfit" title="Zur Ausgaben-Auswertung"><span class="lbl">Gewinn im Monat</span><b style="color:${gewM<0?"var(--bad)":"var(--ok)"}">${eur(gewM)}</b><small>Ausgaben ${eur(ms.exp[mi])}</small></div>
+    <div id="kpiAction" title="${fehlend?"Zu den Schülern":"Nachbereiten"}"><span class="lbl">Handlungsbedarf</span><b style="color:${aufg?"var(--warn)":"var(--ok)"}">${aufg?aufg:"✓"}</b>
+      <small>${ueberfaellig.length} nachzubereiten · ${fehlend} Schüler ⚠️</small></div>
   </div>
+  <div class="dash2 ${ueberfaellig.length?"two":""}">
   ${ueberfaellig.length?`<div class="card"><h3>Noch nicht nachbereitet</h3>
     <small>Diese Termine sind vorbei, stehen aber noch auf <b>geplant</b>. Eintragen, was gemacht wurde –
     danach verschwinden sie hier und zählen in Stunden und Umsatz.</small>
@@ -708,7 +780,6 @@ function viewDashboard(){
       </span></div>`).join("")}
     ${ueberfaellig.length>5?`<div><small>… und ${ueberfaellig.length-5} weitere</small></div>`:""}
   </div></div>`:""}
-  <div>
     <div class="card"><h3>Anstehende Termine</h3><div class="list">
       ${upcoming.length?upcoming.map(x=>{
         const th=terminThemen(x);
@@ -1339,6 +1410,7 @@ function tabBill(s){
 }
 
 /* ========== Events ========== */
+const on_=(id,fn)=>{ const e=$(id); if(e) e.onclick=fn; };
 function bind(){
   document.querySelectorAll("[data-s]").forEach(el=>el.onclick=e=>{e.preventDefault();sel=el.dataset.s;tab="uebersicht";render()});
   document.querySelectorAll("[data-tab]").forEach(el=>el.onclick=()=>{tab=el.dataset.tab;render()});
@@ -1346,6 +1418,10 @@ function bind(){
   const ps=$("periodSel"); if(ps) ps.onchange=()=>{dashPeriod=ps.value;render()};
   const ko=$("kpiOpen"); if(ko) ko.onclick=payModal;
   ["kpiProfit","kpiProfit2"].forEach(id=>{ const e=$(id); if(e) e.onclick=()=>{ sel=EARN; earnView="ausgaben"; earnYear=today().slice(0,4); render(); }; });
+  on_("widgetOff",()=>setWidget(false)); on_("widgetLock",()=>$("lockNow").click());
+  const ke=$("kpiEarn"); if(ke) ke.onclick=()=>{ sel=EARN; earnView="einnahmen"; render(); };
+  const ka=$("kpiAction"); if(ka) ka.onclick=()=>{ const t=document.querySelector(".dash2 .card"); const ue=document.querySelector("[data-nachber]");
+    if(ue) ue.closest(".card").scrollIntoView({behavior:"smooth"}); else { sel=STUD; render(); } };
   const ge=$("gotoEarn"); if(ge) ge.onclick=e=>{ e.preventDefault(); sel=EARN; render(); };
   document.querySelectorAll("[data-qpay]").forEach(b=>b.onclick=async()=>{
     const [t,a,c]=b.dataset.qpay.split("|"); let x;
@@ -1531,6 +1607,9 @@ function topicModal(s,t){
 /* ========== Header-Aktionen ========== */
 $("homeBtn").onclick=()=>{sel=null;render()};
 $("lockNow").onclick=lock;
+$("widgetBtn").onclick=()=>setWidget(true);
+window.addEventListener("hashchange",()=>{ if(DB) setWidget(location.hash==="#widget"); });
+document.addEventListener("click",e=>{ const m=$("moreMenu"); if(m&&m.open&&(!m.contains(e.target)||e.target.closest(".menubox button"))) m.open=false; });
 $("discreetBtn").onclick=()=>{discreet=!discreet;$("discreetBtn").classList.toggle("primary",discreet);render()};
 $("exportBtn").onclick=()=>{
   modal("Backup",
