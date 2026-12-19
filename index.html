@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nachhilfe-Planer</title>
+<title>Tutoring-Dashboard</title>
 <!-- Favicon inline, damit es auch beim Öffnen als Datei (file://) erscheint -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20width=%2264%22%20height=%2264%22>%20<defs>%20<linearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22>%20<stop%20offset=%220%22%20stop-color=%22%235b8cff%22/>%20<stop%20offset=%221%22%20stop-color=%22%232f5fe0%22/>%20</linearGradient>%20</defs>%20<rect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22url%28%23g%29%22/>%20<path%20d=%22M32%2014%2059%2026%2032%2038%205%2026z%22%20fill=%22%23fff%22/>%20<path%20d=%22M17%2031.5V42c0%204.1%206.7%207.4%2015%207.4s15-3.3%2015-7.4V31.5L32%2040z%22%20fill=%22%23fff%22%20opacity=%22.72%22/>%20<path%20d=%22M55.5%2028v12%22%20stroke=%22%23fff%22%20stroke-width=%222.8%22%20stroke-linecap=%22round%22/>%20<circle%20cx=%2255.5%22%20cy=%2244.5%22%20r=%223.4%22%20fill=%22%23fff%22/>%20</svg>">
 <link rel="apple-touch-icon" href="icon.png">
@@ -100,10 +100,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <!-- ============ SPERRBILDSCHIRM ============ -->
 <div id="lock">
   <div class="box">
-    <h2 id="lockTitle">Nachhilfe-Planer</h2>
+    <h2 id="lockTitle">Tutoring-Dashboard</h2>
     <p id="lockHint">Master-Passwort eingeben.</p>
     <form id="lockForm">
-      <input type="text" id="userField" autocomplete="username" value="Nachhilfe-Planer" class="hidden" readonly>
+      <input type="text" id="userField" autocomplete="username" value="Tutoring-Dashboard" class="hidden" readonly>
       <label>Master-Passwort</label>
       <div class="row" style="gap:6px;flex-wrap:nowrap">
         <input type="password" id="pw1" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus style="flex:1">
@@ -135,7 +135,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
 <header>
-  <span class="brand" id="homeBtn">📚 Nachhilfe-Planer</span>
+  <span class="brand" id="homeBtn">📚 Tutoring-Dashboard</span>
   <nav id="nav" class="nav">
     <button data-nav="home">🏠 Übersicht</button>
     <button data-nav="stud">👥 Schüler</button>
@@ -215,7 +215,7 @@ const savedPw=()=>localStorage.getItem(PWKEY);
 
 function initLockUI(){
   const neu=!hasVault(), pw=savedPw();
-  $("lockTitle").textContent=neu?"Willkommen 👋":"Nachhilfe-Planer";
+  $("lockTitle").textContent=neu?"Willkommen 👋":"Tutoring-Dashboard";
   $("lockHint").textContent=neu?"Lege ein Master-Passwort fest. Es verschlüsselt alle Schülerdaten."
     :pw?"Automatisches Entsperren ist aktiv.":"Master-Passwort eingeben.";
   $("pw2wrap").classList.toggle("hidden",!neu);
@@ -294,7 +294,6 @@ async function migrateDefaults(){
   let dirty=false;
   if(!DB.jobs){ DB.jobs=[]; dirty=true; }
   if(!Array.isArray(DB.expenses)){ DB.expenses=[]; dirty=true; }   // alte Backups ohne Ausgaben
-  if(!DB.todos){ DB.todos=[]; dirty=true; }
   if(DB.jobName===undefined){ DB.jobName="Flower Shop"; DB.jobSatz=10; DB.jobKeys="flower shop, blumen"; dirty=true; }
   if(!DB.defaultsV2){
     students().forEach(s=>{ if(!s.dauer||+s.dauer===45) s.dauer=60; if(!(+s.satz)) s.satz=15; });
@@ -525,7 +524,7 @@ function viewDashboard(){
       </span></div>`).join("")}
     ${ueberfaellig.length>5?`<div><small>… und ${ueberfaellig.length-5} weitere</small></div>`:""}
   </div></div>`:""}
-  <div class="grid2">
+  <div>
     <div class="card"><h3>Anstehende Termine</h3><div class="list">
       ${upcoming.length?upcoming.map(x=>{
         const th=terminThemen(x);
@@ -540,7 +539,6 @@ function viewDashboard(){
           :last&&last.offen?`<div><small>Üben: ${esc(last.offen.slice(0,90))}</small></div>`:""}
       </div>`}).join(""):`<div class="empty">Keine geplanten Termine.</div>`}
     </div></div>
-    ${viewTodoCard()}
   </div>`;
 }
 
@@ -779,43 +777,6 @@ function taxExport(){
   a.download=`steuer-export-${y}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
-/* ---------- To-Do: eigene Aufgaben (nicht die der Schüler) ---------- */
-function todos(){ return DB.todos ||= []; }
-function viewTodoCard(){
-  const offen=todos().filter(x=>!x.erledigt)
-    .sort((a,b)=>(a.faellig||"9999-99-99").localeCompare(b.faellig||"9999-99-99"));
-  const fertig=todos().filter(x=>x.erledigt).slice(-3).reverse();
-  const opts=students().map(s=>`<option value="${s.id}">${esc(dispName(s))}</option>`).join("");
-  const spaet=x=>x.faellig&&x.faellig<today();
-  return `<div class="card"><div class="row" style="justify-content:space-between">
-      <h3 style="margin:0">To-Do</h3>
-      <span class="pill ${offen.filter(spaet).length?"bad":offen.length?"acc":"ok"}">${offen.length} offen</span></div>
-    <small>Deine eigenen Aufgaben: Material vorbereiten, Eltern anrufen, Kopien machen …</small>
-    <div class="row" style="margin-top:8px;gap:6px;flex-wrap:nowrap">
-      <input id="todoText" placeholder="Neue Aufgabe …" style="flex:1">
-      <button class="primary" id="todoAdd">+</button>
-    </div>
-    <div class="row" style="margin-top:6px;gap:6px">
-      <input id="todoDate" type="date" style="width:auto" title="Fällig am (optional)">
-      <select id="todoStud" style="width:auto"><option value="">– ohne Schüler –</option>${opts}</select>
-    </div>
-    <div class="list" style="margin-top:10px">
-    ${offen.length?offen.map(x=>{
-      const s=students().find(o=>o.id===x.studentId);
-      return `<div class="row" style="justify-content:space-between">
-        <label class="chk" style="flex:1;min-width:150px"><input type="checkbox" data-tdone="${x.id}">
-          <span>${esc(x.text)}${s?`<br><small>${esc(dispName(s))}</small>`:""}</span></label>
-        <span>${x.faellig?`<span class="pill ${spaet(x)?"bad":"acc"}">${deDate(x.faellig)}</span>`:""}
-        <button class="ghost danger" data-tdel="${x.id}">✕</button></span>
-      </div>`}).join(""):`<div class="empty">Nichts offen 🎉</div>`}
-    ${fertig.map(x=>`<div class="row" style="justify-content:space-between;opacity:.55">
-      <span style="text-decoration:line-through">${esc(x.text)}</span>
-      <span><button class="ghost" data-tundo="${x.id}" title="wieder öffnen">↩</button>
-      <button class="ghost danger" data-tdel="${x.id}">✕</button></span>
-    </div>`).join("")}
-    </div></div>`;
-}
-
 /* ---------- Zahlungen abhaken (aus dem Dashboard-Feld "Offen") ---------- */
 function payModal(){
   const eintraege=[];
@@ -968,8 +929,6 @@ function tabVorb(s){
       <div><b>1. Offene Punkte aus der letzten Stunde</b><br>${last&&last.offen?esc(last.offen):"<small>–</small>"}</div>
       <div><b>2. Themen mit Übungsbedarf</b><br>${schwach.length?schwach.map(t=>`<span class="pill ${t.status==="offen"?"bad":"warn"}">${esc(t.name)}</span>`).join(" "):"<small>alles sicher 🎉</small>"}</div>
       <div><b>3. Ziele</b><br>${esc(s.ziele||"–")}</div>
-      ${(()=>{const t=todos().filter(x=>!x.erledigt&&x.studentId===s.id);
-        return t.length?`<div><b>4. Eigene To-Dos</b><br>${t.map(x=>`• ${esc(x.text)}${x.faellig?` <small>(bis ${deDate(x.faellig)})</small>`:""}`).join("<br>")}</div>`:"";})()}
     </div>
   </div>
   <div class="card"><h3>Mein Plan${n?` für ${deDate(n.datum)}`:""}</h3>
@@ -1087,19 +1046,6 @@ function bind(){
   });
   const s=stu();
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
-  const addTodo=async()=>{
-    const t=$("todoText").value.trim(); if(!t) return;
-    todos().push({id:uid(),text:t,faellig:$("todoDate").value||"",studentId:$("todoStud").value||"",erledigt:false,created:today()});
-    await save(); render();
-  };
-  on("todoAdd",addTodo);
-  if($("todoText")) $("todoText").onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault();addTodo()} };
-  document.querySelectorAll("[data-tdone]").forEach(b=>b.onchange=async()=>{
-    const t=todos().find(x=>x.id===b.dataset.tdone); t.erledigt=true; t.fertigAm=today(); await save(); render()});
-  document.querySelectorAll("[data-tundo]").forEach(b=>b.onclick=async()=>{
-    const t=todos().find(x=>x.id===b.dataset.tundo); t.erledigt=false; await save(); render()});
-  document.querySelectorAll("[data-tdel]").forEach(b=>b.onclick=async()=>{
-    DB.todos=todos().filter(x=>x.id!==b.dataset.tdel); await save(); render()});
   document.querySelectorAll("[data-etab]").forEach(b=>b.onclick=()=>{earnView=b.dataset.etab;render()});
   const ysel=$("yearSel"); if(ysel) ysel.onchange=()=>{earnYear=ysel.value;render()};
   on("taxExport",taxExport);
