@@ -92,6 +92,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .mtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
 .mtab th,.mtab td{padding:4px 6px;text-align:right;border-top:1px solid var(--line)}
 .mtab th:first-child,.mtab td:first-child{text-align:left}
+.incomplete{font-size:12px;cursor:help}
 .ecal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
 .ecal .wd{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
 .ecal .day{min-height:74px;padding:4px 5px;text-align:left;border-radius:8px;background:var(--panel2);border:1px solid var(--line);display:flex;flex-direction:column;gap:1px;font-size:11px;cursor:pointer;overflow:hidden}
@@ -412,7 +413,7 @@ function viewStudents(){
     <div class="sgrid" style="margin-top:12px">${list.map(s=>{
       const off=openCount(s), n=(s.sessions||[]).filter(x=>x.status==="erledigt").length;
       return `<div class="scard ${s.aktiv===false?"inactive":""}" data-s="${s.id}">
-        <div class="row" style="justify-content:space-between"><b>${esc(dispName(s))}</b>${off?`<span class="pill bad" title="offene/wackelige Themen">${off}</span>`:""}</div>
+        <div class="row" style="justify-content:space-between"><b>${esc(dispName(s))}</b>${unvollst(s)}${off?`<span class="pill bad" title="offene/wackelige Themen">${off}</span>`:""}</div>
         <div class="hrs">${stdFmt(hoursOf(s))} <small style="font-size:13px;font-weight:400">Std · ${n} Termine</small></div>
         <small>${esc([s.klasse,s.faecher].filter(Boolean).join(" · "))}</small>
         <small>${esc(s.vermittlung||"Privat")}${s.aktiv===false?" · inaktiv":""}</small></div>`;
@@ -422,8 +423,9 @@ function viewStudents(){
 }
 
 /* ---- Kalender-Sync: bekannte Schüler automatisch, unbekannte Namen zur Entscheidung ----
-   Direkt nach dem Entsperren und danach alle 5 Minuten. Unbekannte Namen werden
-   NIE automatisch angelegt, sondern landen in calUnk.groups. DB.calSeen merkt sich
+   Direkt nach dem Entsperren und danach alle 5 Minuten. Unbekannte/mehrdeutige Namen werden
+   automatisch als Schüler angelegt (autoStudent, mit ⚠️ bis Klasse/Fächer/Kontakt ergänzt sind);
+   nur nicht deutbare Titel landen in calUnk.groups. DB.calSeen merkt sich
    jede Google-Termin-Nummer, die einmal übernommen wurde – auch wenn die Stunde
    später gelöscht wird, entsteht sie nicht erneut. */
 let calUnk={ts:0,last:"",groups:{},amb:[],err:"",busy:false,added:0};
@@ -434,9 +436,13 @@ const calSeen=()=>(DB.calSeen ||= {});
 const markSeen=e=>{ if(e&&e.uid) calSeen()[e.uid]=e.datum; };
 /* Eindeutige Zuordnung: Schüler-ID, JOB, "?" (mehrdeutig) oder null (unbekannt). */
 function matchStudentStrict(summary){
+  const c=studentCands(summary);
+  return c.job?JOB:!c.ids.length?null:c.ids.length===1?c.ids[0]:"?";
+}
+function studentCands(summary){
   const t=(summary||"").toLowerCase();
   const keys=jobCfg().keys.split(",").map(k=>k.trim().toLowerCase()).filter(k=>k.length>2);
-  if(keys.some(k=>t.includes(k))) return JOB;
+  if(keys.some(k=>t.includes(k))) return {job:true,ids:[]};
   let score=0, ids=[];
   students().forEach(s=>{
     let sc=0;
@@ -444,8 +450,44 @@ function matchStudentStrict(summary){
       .forEach(([w,p])=>{ if(w&&w.length>2&&t.includes(w.toLowerCase())&&p>sc) sc=p; });
     if(sc>score){ score=sc; ids=[s.id]; } else if(sc&&sc===score) ids.push(s.id);
   });
-  return !ids.length?null:ids.length===1?ids[0]:"?";
+  return {job:false,ids};
 }
+/* Kalender-Titel wie "TS Max Muster (MA Kl.7)" -> Name, Klasse, Fächer, Vermittlung. */
+const FACH_KURZ={MA:"Mathe",MATHE:"Mathe",DE:"Deutsch",D:"Deutsch",ENG:"Englisch",EN:"Englisch",E:"Englisch",PH:"Physik",PHY:"Physik",CH:"Chemie",BIO:"Biologie",FR:"Französisch",LAT:"Latein",INF:"Informatik"};
+function parseCalName(text){
+  const t=normSum(text), par=(t.match(/\([^)]*\)/g)||[]).join(" ");
+  const kl=t.match(/\bkl(?:asse|\.)?\s*(\d{1,2})/i);
+  let ts=false;
+  const name=t.replace(/\([^)]*\)/g," ")
+    .replace(/^\s*(?:ts|tutorspace)\b[\s:\-–]*/i,()=>{ts=true;return"";})
+    .replace(/^\s*(?:nachhilfe|nh)\b\s*[-:–]?\s*/i,"")
+    .replace(/\bkl(?:asse|\.)?\s*\d{1,2}\w*/ig," ")
+    .replace(/[-–:,/]+\s*$/,"").replace(/\s+/g," ").trim();
+  const f=[...new Set(par.replace(/[()]/g," ").split(/[\s\/,&+]+/).map(w=>FACH_KURZ[w.toUpperCase()]).filter(Boolean))];
+  return {name,klasse:kl?kl[1]:"",faecher:f.join(", "),ts};
+}
+/* Legt bei unbekanntem/mehrdeutigem Kalender-Namen den Schüler selbst an (oder nimmt den mit exakt gleichem Namen). */
+function autoStudent(k,cands,e){
+  const p=parseCalName(k);
+  if(p.name.length<2||/[,;@]/.test(p.name)||p.name.split(" ").length>4||!/[a-zäöüß]{2}/i.test(p.name)) return null;
+  const low=p.name.toLowerCase();
+  let st=students().find(x=>(x.name||"").trim().toLowerCase()===low);
+  if(!st&&cands.length&&p.klasse){
+    const c=cands.map(id=>students().find(x=>x.id===id)).filter(x=>x&&String(x.klasse||"").trim()===p.klasse);
+    if(c.length===1) st=c[0];
+  }
+  if(st){ if(!String(st.klasse||"").trim()&&p.klasse) st.klasse=p.klasse;
+          if(!String(st.faecher||"").trim()&&p.faecher) st.faecher=p.faecher; return {s:st,neu:false}; }
+  const amb=cands.map(id=>(students().find(x=>x.id===id)||{}).name).filter(Boolean);
+  st={id:uid(),name:p.name,kuerzel:"",klasse:p.klasse,schule:"",faecher:p.faecher,kontakt:"",satz:15,dauer:e.dauer||60,
+    vermittlung:p.ts?"TutorSpace":"Privat",ziele:"",aktiv:true,topics:[],sessions:[],created:today(),autoKal:true,
+    notizen:"Automatisch aus dem Kalender angelegt (Titel: "+normSum(k)+")."+(amb.length?" Name war mehrdeutig ("+amb.join(", ")+") – bitte prüfen, ob es ein bestehender Schüler ist.":"")};
+  students().push(st); return {s:st,neu:true};
+}
+/* Kleines Symbol am Namen, solange wichtige Daten fehlen. */
+const MUSS_FELDER=[["klasse","Klasse"],["faecher","Fächer"],["kontakt","Kontakt"]];
+const fehlt=s=>s.aktiv===false?[]:MUSS_FELDER.filter(([k])=>!String(s[k]||"").trim()).map(([,l])=>l);
+const unvollst=s=>{ const f=fehlt(s); return f.length?` <span class="incomplete" title="Daten fehlen: ${f.join(", ")}" aria-label="Daten fehlen: ${f.join(", ")}">⚠️</span>`:""; };
 const hasUid=e=>students().some(s=>(s.sessions||[]).some(x=>x.icsUid===e.uid));
 
 async function autoCalSync(force){
@@ -463,7 +505,7 @@ async function autoCalSync(force){
      
       .map(gcalToEv).filter(Boolean).sort((a,b)=>a.ts-b.ts);
     const ign=(DB.calIgnore||[]).map(x=>x.toLowerCase()), g={}, amb=new Set(), seen=calSeen();
-    let added=0, dirty=false;
+    let added=0, dirty=false, created=0; const newNames=[];
     evs.forEach(e=>{
       if(e.uhrzeit==="") return;                         // ganztägig = kein Unterricht
       if(seen[e.uid]) return;                            // schon einmal übernommen (ggf. bewusst gelöscht)
@@ -476,8 +518,11 @@ async function autoCalSync(force){
       }
       if(!k||k==="(ohne Titel)"||ign.includes(k.toLowerCase())) return;
       if(m===JOB) return;                                // Nebentätigkeit nicht automatisch
-      if(m==="?"){ amb.add(k); return; }
-      if(!m){ (g[k] ||= []).push(e); return; }
+      if(!m||m==="?"){                                   // unbekannt/mehrdeutig: Schüler automatisch anlegen
+        const r=autoStudent(k,m==="?"?studentCands(k).ids:[],e);
+        if(r){ m=r.s.id; if(r.neu){ created++; newNames.push(r.s.name); } dirty=true; }
+        else { if(m==="?") amb.add(k); else (g[k] ||= []).push(e); return; }
+      }
       const s=students().find(x=>x.id===m);
       if(!s) return;
       if(!hasUid(e)&&!hasSession(s,e)){
@@ -492,8 +537,8 @@ async function autoCalSync(force){
     Object.keys(seen).forEach(id=>{ if(seen[id]<cut){ delete seen[id]; dirty=true; } });
     const oldKeys=Object.keys(calUnk.groups).sort().join("|")+"#"+[...calUnk.amb].sort().join("|");
     calUnk.groups=g; calUnk.amb=[...amb];
-    changed=added>0||oldKeys!==Object.keys(g).sort().join("|")+"#"+[...amb].sort().join("|")||!!calUnk.err;
-    calUnk.err=""; calUnk.ts=Date.now(); calUnk.added=added;
+    changed=added>0||created>0||oldKeys!==Object.keys(g).sort().join("|")+"#"+[...amb].sort().join("|")||!!calUnk.err;
+    calUnk.err=""; calUnk.ts=Date.now(); calUnk.added=added; calUnk.created=created; calUnk.newNames=newNames;
     const n=new Date(); calUnk.last=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
     if(dirty||added){ try{ await save(); }catch(e){ throw new Error("Speichern fehlgeschlagen: "+e.message); } }
   }catch(err){
@@ -517,7 +562,7 @@ function calStatHTML(){
   if(calUnk.busy&&!calUnk.last) return "📅 Kalender wird abgerufen …";
   if(calUnk.err) return `<span style="color:var(--bad)">📅 Kalender-Abruf fehlgeschlagen: ${esc(calUnk.err)}</span>`;
   if(!calUnk.last) return "";
-  return `📅 Kalender synchronisiert · ${calUnk.last}${calUnk.busy?" (aktualisiert …)":""}${calUnk.added?` · ${calUnk.added} neue Stunde(n)`:""}`;
+  return `📅 Kalender synchronisiert · ${calUnk.last}${calUnk.busy?" (aktualisiert …)":""}${calUnk.added?` · ${calUnk.added} neue Stunde(n)`:""}${calUnk.created?` · ${calUnk.created} neue(r) Schüler angelegt: ${esc((calUnk.newNames||[]).join(", "))} (⚠️ = Daten ergänzen)`:""}`;
 }
 function setCalStat(){ ["calStat","calStat2"].forEach(i=>{ const el=$(i); if(el) el.innerHTML=calStatHTML()||"Kalender wird abgerufen …"; }); }
 const calWaiting=()=>Object.keys(calUnk.groups).length;
@@ -531,7 +576,7 @@ function renderCalUnknown(){
     <h3 style="margin:0">📅 Neue Namen im Kalender – deine Entscheidung</h3>
     <button id="calUnkReload" class="ghost">↻ jetzt abrufen</button></div>
     <p><small id="calStat2">${calStatHTML()||"Kalender wird abgerufen …"}</small></p>
-    ${keys.length?`<p><small>Diese Namen sind noch nicht in der Schülerliste und werden <b>nie automatisch</b> angelegt.
+    ${keys.length?`<p><small>Diese Titel ließen sich keinem Namen zuordnen und wurden <b>nicht automatisch</b> angelegt.
     „Übernehmen“ legt den Schüler an und trägt alle zugehörigen Termine als geplant ein, „Ignorieren“ blendet den Namen aus.</small></p>
     <div class="list">${keys.map((k,i)=>{const xs=g[k], h=xs.reduce((a,e)=>a+(e.dauer||60),0)/60;
       const past=xs.filter(e=>e.ts<Date.now()).length;
@@ -633,7 +678,7 @@ function viewDashboard(){
     danach verschwinden sie hier und zählen in Stunden und Umsatz.</small>
     <div class="list" style="margin-top:8px">
     ${ueberfaellig.slice(0,5).map(x=>`<div class="row" style="justify-content:space-between">
-      <span><b>${deDate(x.datum)}</b> ${esc(x.uhrzeit||"")} · <a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a></span>
+      <span><b>${deDate(x.datum)}</b> ${esc(x.uhrzeit||"")} · <a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a>${unvollst(x.s)}</span>
       <span style="display:flex;align-items:center;gap:8px">
         <label class="chk" style="margin:0"><input type="checkbox" data-quickpay="${x.s.id}|${x.id}" ${x.bezahlt?"checked":""}> bezahlt</label>
         <input type="date" data-quickpaydate="${x.s.id}|${x.id}" value="${x.bezahltAm||today()}" style="width:140px" ${x.bezahlt?"":"disabled"}>
@@ -649,7 +694,7 @@ function viewDashboard(){
         const last=sessionsSorted(x.s,"erledigt")[0];
         return `<div>
         <div class="row" style="justify-content:space-between">
-          <span><b>${deDate(x.datum)}</b> ${esc(x.uhrzeit||"")} · <a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a></span>
+          <span><b>${deDate(x.datum)}</b> ${esc(x.uhrzeit||"")} · <a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a>${unvollst(x.s)}</span>
           <span class="pill">${x.dauer||60} min</span>
         </div>
         ${th.length?`<div style="margin-top:4px">${th.map(t=>`<span class="pill ${t.status==="sicher"?"ok":t.status==="wackelig"?"warn":"bad"}">${esc(t.name)}</span>`).join(" ")}</div>`:""}
@@ -809,7 +854,7 @@ function dayDetail(k,v){
   return `<div class="card" id="dayDetail"><div class="row" style="justify-content:space-between">
       <h3 style="margin:0">${deDate(k)} · ${eur(su+ju)}</h3><small>${v.sess.length+v.job.length} Einträge</small></div>
     ${v.sess.length?`<h4 style="margin:12px 0 4px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)"></i> Nachhilfe · ${eur(su)}</h4><div class="list">
-      ${v.sess.map(x=>row(`<a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a> ${esc(x.uhrzeit||"")}`,`${x.dauer||60} min · ${esc(x.s.vermittlung||"Privat")}`,x,"")).join("")}</div>`:""}
+      ${v.sess.map(x=>row(`<a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a>${unvollst(x.s)} ${esc(x.uhrzeit||"")}`,`${x.dauer||60} min · ${esc(x.s.vermittlung||"Privat")}`,x,"")).join("")}</div>`:""}
     ${v.job.length?`<h4 style="margin:12px 0 4px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn)"></i> ${esc(jobCfg().name)} · ${eur(ju)}</h4><div class="list">
       ${v.job.map(x=>row(esc(x.notiz||jobCfg().name)+" "+esc(x.uhrzeit||""),`${x.dauer||60} min`,x,"")).join("")}</div>`:""}
     ${v.sess.length+v.job.length?"":`<div class="empty">Keine Einnahmen an diesem Tag.</div>`}</div>`;
@@ -1079,7 +1124,7 @@ function jobSettingsModal(){
 function viewStudent(s){
   const tabs=[["uebersicht","Übersicht"],["vorbereitung","Nächste Stunde"],["sitzungen","Sitzungen"],["themen","Themen"],["abrechnung","Abrechnung"]];
   return `<div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <h2 style="margin:0">${esc(dispName(s))} <span class="pill">${esc(s.vermittlung||"Privat")}</span>${s.aktiv===false?' <span class="pill">inaktiv</span>':""}</h2>
+      <h2 style="margin:0">${esc(dispName(s))}${unvollst(s)} <span class="pill">${esc(s.vermittlung||"Privat")}</span>${s.aktiv===false?' <span class="pill">inaktiv</span>':""}</h2>
       <div class="row"><button id="editStudent">Bearbeiten</button><button class="danger" id="delStudent">Löschen</button></div>
     </div>
     <div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"active":""}">${t[1]}</button>`).join("")}</div>
