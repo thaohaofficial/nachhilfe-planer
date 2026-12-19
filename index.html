@@ -121,6 +121,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
         <button type="button" class="ghost danger hidden" id="forgetBtn">Merken aufheben</button>
       </div>
     </form>
+    <div id="firstRunWrap" class="hidden" style="margin-top:14px;padding:10px;border:1px solid var(--bad);border-radius:8px">
+      <small><b>Noch kein Tresor auf dieser Adresse.</b><br>Daten sonst lokal oder auf einem anderen Gerät genutzt?</small><br>
+      <button type="button" class="primary" id="firstRunImport" style="margin-top:6px">Hier bestehendes .npv-Backup laden</button>
+    </div>
     <p style="margin-top:16px">Alle Daten liegen <b>nur auf diesem Gerät</b>, AES-256-verschlüsselt.
     Ohne Passwort gibt es keine Wiederherstellung – Backup machen!</p>
     <p id="vaultIdWrap" class="hidden" style="margin-top:6px"><small>Tresor-ID hier: <code id="vaultId"></code>
@@ -221,6 +225,7 @@ function initLockUI(){
   $("pw2wrap").classList.toggle("hidden",!neu);
   $("lockBtn").textContent=neu?"Tresor anlegen":"Entsperren";
   $("importBtn").classList.toggle("hidden",!neu);
+  $("firstRunWrap").classList.toggle("hidden",!neu);
   $("forgetBtn").classList.toggle("hidden",!pw);
   $("resetWrap").classList.toggle("hidden",neu);
   $("vaultIdWrap").classList.toggle("hidden",neu);
@@ -236,6 +241,7 @@ function initLockUI(){
 }
 /* Passwort ein-/ausblenden – gerade auf dem Handy/iPad-Keyboard tippt man
    sich sonst leicht vertippt, ohne es zu merken (Feld zeigt nur Punkte). */
+$("firstRunImport").onclick=()=>$("importBtn").click();
 $("pwShow").onclick=()=>{
   const zeigen=$("pw1").type==="password";
   $("pw1").type=zeigen?"text":"password";
@@ -495,7 +501,12 @@ function viewDashboard(){
   const upcoming=geplant.filter(x=>!istVorbei(x)).sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||""))).slice(0,6);
   const ueberfaellig=geplant.filter(istVorbei).sort((a,b)=>(b.datum+(b.uhrzeit||"")).localeCompare(a.datum+(a.uhrzeit||"")));
 
-  return `
+  const lb=DB.lastBackup?new Date(DB.lastBackup):null, tage=lb?Math.floor((Date.now()-lb)/864e5):null;
+  const backupBanner=(lb===null||tage>=7)?`<div class="card" style="border:2px solid var(--bad)">
+    <div class="row" style="justify-content:space-between"><span>⚠️ <b>${lb?`Letztes Backup vor ${tage} Tagen`:"Noch kein Backup gespeichert"}.</b>
+    Ohne .npv-Backup sind alle Daten bei Browser-Problemen weg.</span>
+    <button class="primary" id="bannerBackup">Jetzt Backup speichern</button></div></div>`:"";
+  return backupBanner+`
   <div class="card">
     <div class="row" style="justify-content:space-between">
       <h2 style="margin:0">Übersicht</h2>
@@ -1046,6 +1057,7 @@ function bind(){
   });
   const s=stu();
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+  on("bannerBackup",()=>$("exportBtn").click());
   document.querySelectorAll("[data-etab]").forEach(b=>b.onclick=()=>{earnView=b.dataset.etab;render()});
   const ysel=$("yearSel"); if(ysel) ysel.onchange=()=>{earnYear=ysel.value;render()};
   on("taxExport",taxExport);
@@ -1186,11 +1198,14 @@ $("exportBtn").onclick=()=>{
      <div class="row"><button type="button" id="expEnc" class="primary">Verschlüsselt (.npv)</button>
      <button type="button" id="expJson">Klartext-JSON (unsicher)</button></div>`,
     ()=>true,"Schließen");
-  $("expEnc").onclick=()=>{
+  $("expEnc").onclick=async()=>{
     // Uhrzeit mit im Namen: sonst heissen mehrere Exporte am selben Tag
     // identisch und man erwischt beim Einspielen leicht die falsche Datei.
     const d=new Date(), stamp=`${today()}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    DB.lastBackup=new Date().toISOString();   // vor dem Export speichern, steht dann auch im Backup
+    await save();
     dl(localStorage.getItem(VKEY),`nachhilfe-backup-${stamp}.npv`);
+    render();
   };
   $("expJson").onclick=()=>{ if(confirm("Unverschlüsselte Datei mit Schülerdaten erstellen?")) dl(JSON.stringify(DB,null,2),`nachhilfe-KLARTEXT-${today()}.json`)};
 };
