@@ -1387,10 +1387,10 @@ const GSCOPE="https://www.googleapis.com/auth/calendar.readonly";
 const GAPI="https://www.googleapis.com/calendar/v3";
 let gTok=null;                                  // {token,exp} – nur im Speicher
 
-/* Voreinstellung fuer diesen Rechner: die eigenen Kalender-IDs. Keine
+/* Leere Voreinstellung (keine Kalender-IDs im Quellcode). Keine
    Zugangsdaten – die liegen verschluesselt im Tresor. Greift immer dann,
    wenn im Tresor (noch) keine Auswahl steht. */
-const GCAL_DEF={calIds:["26e49874ed0d79538c4b8fa3864bd88464b19ca545850acc7c5975ee49196566@group.calendar.google.com", "thaoxuanha@gmail.com"],tutorCalId:"26e49874ed0d79538c4b8fa3864bd88464b19ca545850acc7c5975ee49196566@group.calendar.google.com"};
+const GCAL_DEF={calIds:[],tutorCalId:""};
 
 const gsa=()=>DB.gsa||null;
 const gsaOn=()=>!!(gsa()&&gsa().client_email&&gsa().private_key);
