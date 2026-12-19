@@ -467,7 +467,7 @@ function parseCalName(text){
   return {name,klasse:kl?kl[1]:"",faecher:f.join(", "),verm};
 }
 /* Legt bei unbekanntem/mehrdeutigem Kalender-Namen den Schüler selbst an (oder nimmt den mit exakt gleichem Namen). */
-function autoStudent(k,cands,e){
+function autoStudent(k,cands,e,dry){
   const p=parseCalName(k);
   if(p.name.length<2||/[,;@]/.test(p.name)||p.name.split(" ").length>4||!/[a-zäöüß]{2}/i.test(p.name)) return null;
   const low=p.name.toLowerCase();
@@ -476,9 +476,11 @@ function autoStudent(k,cands,e){
     const c=cands.map(id=>students().find(x=>x.id===id)).filter(x=>x&&String(x.klasse||"").trim()===p.klasse);
     if(c.length===1) st=c[0];
   }
+  if(st&&dry) return {s:st,neu:false};
   if(st){ if(!String(st.klasse||"").trim()&&p.klasse) st.klasse=p.klasse;
           if(!String(st.faecher||"").trim()&&p.faecher) st.faecher=p.faecher;
           if(!String(st.vermittlung||"").trim()&&p.verm) st.vermittlung=p.verm; return {s:st,neu:false}; }
+  if(dry) return {s:null,neu:true,name:p.name};
   const amb=cands.map(id=>(students().find(x=>x.id===id)||{}).name).filter(Boolean);
   st={id:uid(),name:p.name,kuerzel:"",klasse:p.klasse,schule:"",faecher:p.faecher,kontakt:"",satz:15,dauer:e.dauer||60,
     vermittlung:p.verm,ziele:"",aktiv:true,topics:[],sessions:[],created:today(),autoKal:true,
@@ -489,6 +491,17 @@ function autoStudent(k,cands,e){
 const MUSS_FELDER=[["klasse","Klasse"],["faecher","Fächer"],["vermittlung","Vermittlung"]];
 const fehlt=s=>s.aktiv===false?[]:MUSS_FELDER.filter(([k])=>!String(s[k]||"").trim()).map(([,l])=>l);
 const unvollst=s=>{ const f=fehlt(s); return f.length?` <span class="incomplete" title="Daten fehlen: ${f.join(", ")}" aria-label="Daten fehlen: ${f.join(", ")}">⚠️</span>`:""; };
+/* Titel bzw. Meet-Gäste -> {k: Name/Text, m: Schüler-ID | JOB | "?" | null}. */
+function calResolve(e){
+  let k=normSum(e.summary), m=k&&k!=="(ohne Titel)"?matchStudentStrict(e.summary):null;
+  if(!m&&e.guests.length){                           // Meet/Einladung: Gästenamen zuordnen
+    const gm=[...new Set(e.guests.map(n=>matchStudentStrict(n)).filter(x=>x&&x!==JOB))];
+    if(gm.length===1) m=gm[0]; else if(gm.length>1) m="?";
+    if(!m){ k=e.guests.join(", "); e.summary=k; }     // unbekannter Gast -> Entscheidungs-Liste
+    else if(m==="?") k=e.guests.join(", ");
+  }
+  return {k,m};
+}
 const hasUid=e=>students().some(s=>(s.sessions||[]).some(x=>x.icsUid===e.uid));
 
 async function autoCalSync(force){
@@ -510,13 +523,7 @@ async function autoCalSync(force){
     evs.forEach(e=>{
       if(e.uhrzeit==="") return;                         // ganztägig = kein Unterricht
       if(seen[e.uid]) return;                            // schon einmal übernommen (ggf. bewusst gelöscht)
-      let k=normSum(e.summary), m=k&&k!=="(ohne Titel)"?matchStudentStrict(e.summary):null;
-      if(!m&&e.guests.length){                           // Meet/Einladung: Gästenamen zuordnen
-        const gm=[...new Set(e.guests.map(n=>matchStudentStrict(n)).filter(x=>x&&x!==JOB))];
-        if(gm.length===1) m=gm[0]; else if(gm.length>1) m="?";
-        if(!m){ k=e.guests.join(", "); e.summary=k; }     // unbekannter Gast -> Entscheidungs-Liste
-        else if(m==="?") k=e.guests.join(", ");
-      }
+      let {k,m}=calResolve(e);
       if(!k||k==="(ohne Titel)"||ign.includes(k.toLowerCase())) return;
       if(m===JOB) return;                                // Nebentätigkeit nicht automatisch
       if(!m||m==="?"){                                   // unbekannt/mehrdeutig: Schüler automatisch anlegen
@@ -1573,6 +1580,86 @@ function monthRange(m){
 }
 let calMonth="";
 
+/* ========== Vollständiger Kalender-Abgleich (ab Datum) ==========
+   Prüft nur (keine Änderung), bis „Fehlende jetzt übernehmen“. Vorhandene Stunden
+   (egal ob geplant/erledigt/bezahlt) werden nie verändert oder doppelt angelegt. */
+let reconR=null;
+function findSess(e,s){
+  const all=students();
+  for(const st of all){ const x=(st.sessions||[]).find(x=>x.icsUid===e.uid); if(x) return x; }
+  for(const st of (s?[s]:all)){ const x=(st.sessions||[]).find(x=>x.datum===e.datum&&(x.uhrzeit||"")===(e.uhrzeit||"")); if(x) return x; }
+  return null;
+}
+async function calReconcile(von){
+  const cal=tutorCal(), db=DB;
+  const [Yf,Mf,Df]=von.split("-").map(Number), to=isoLocal(new Date(Date.now()+365*864e5)), [Yt,Mt,Dt]=to.split("-").map(Number);
+  const items=await gcalEvents(bDate(Yf,Mf,Df,0,0).toISOString(),bDate(Yt,Mt,Dt+1,0,0).toISOString(),cal);
+  if(DB!==db) return null;
+  const evs=items.filter(e=>e.start&&!selfDeclined(e)).map(gcalToEv).filter(Boolean).sort((a,b)=>a.ts-b.ts);
+  const ign=(DB.calIgnore||[]).map(x=>x.toLowerCase()), seen=calSeen();
+  const R={von,to,total:evs.length,skip:0,present:0,done:0,paid:0,known:[],fresh:[],ignored:[],unclear:[],knownN:new Set(),freshN:new Set()};
+  evs.forEach(e=>{
+    if(e.uhrzeit===""){ R.skip++; return; }
+    const {k,m}=calResolve(e);
+    if(!k||k==="(ohne Titel)"||m===JOB){ R.skip++; return; }
+    let st=null, r=null;
+    if(m&&m!=="?") st=students().find(x=>x.id===m);
+    else{ r=autoStudent(k,m==="?"?studentCands(k).ids:[],e,true); if(!r){ R.unclear.push(e); return; } st=r.s; }
+    const x=findSess(e,st);
+    if(x){ R.present++; if(x.status==="erledigt") R.done++; if(x.bezahlt) R.paid++; return; }
+    const nm=st?dispName(st):r.name;
+    if(ign.includes(k.toLowerCase())||seen[e.uid]) R.ignored.push(e);
+    else if(r&&r.neu){ R.fresh.push(e); R.freshN.add(nm); }
+    else{ R.known.push(e); R.knownN.add(nm); }
+  });
+  return R;
+}
+async function calReconApply(R,withIgn){
+  const db=DB, list=R.known.concat(R.fresh,withIgn?R.ignored:[]).sort((a,b)=>a.ts-b.ts);
+  let added=0, newS=0;
+  const before=students().length;
+  list.forEach(e=>{
+    const {k,m}=calResolve(e); let st=null;
+    if(m&&m!=="?") st=students().find(x=>x.id===m);
+    else{ const r=autoStudent(k,m==="?"?studentCands(k).ids:[],e); if(r) st=r.s; }
+    if(!st) return;
+    if(hasUid(e)||hasSession(st,e)||findSess(e,st)){ markSeen(e); return; }   // schon da: nie doppelt/überschreiben
+    (st.sessions ||= []).push({id:uid(),icsUid:e.uid,datum:e.datum,uhrzeit:e.uhrzeit,
+      dauer:e.dauer||st.dauer||60,status:"geplant",preis:st.satz||15,bezahlt:false});
+    markSeen(e); added++;
+  });
+  newS=students().length-before;
+  if(DB===db) await save();
+  return {added,newS};
+}
+function reconHTML(R,msg){
+  const miss=R.known.length+R.fresh.length, names=s=>[...s].slice(0,8).map(esc).join(", ")+(s.size>8?" …":"");
+  return `${msg?`<p class="pill ok" style="display:inline-block">${msg}</p>`:""}
+  <table class="mtab"><tr><td>Termine im Google-Kalender (${deDate(R.von)} – ${deDate(R.to)})</td><td><b>${R.total}</b></td></tr>
+   <tr><td>davon übersprungen (ganztägig, ohne Titel, Nebentätigkeit)</td><td>${R.skip}</td></tr>
+   <tr><td>bereits im Dashboard vorhanden</td><td><b>${R.present}</b> <small>(${R.done} erledigt · ${R.paid} bezahlt)</small></td></tr>
+   <tr><td>fehlend – bekannte Schüler${R.knownN.size?`<br><small>${names(R.knownN)}</small>`:""}</td><td><b>${R.known.length}</b></td></tr>
+   <tr><td>fehlend – neue Schüler${R.freshN.size?`<br><small>${names(R.freshN)}</small>`:""}</td><td><b>${R.fresh.length}</b> <small>(${R.freshN.size} Schüler)</small></td></tr>
+   <tr><td>früher ignoriert / gelöscht</td><td><b>${R.ignored.length}</b></td></tr>
+   <tr><td>nicht zuordenbar (nicht importiert)</td><td>${R.unclear.length}</td></tr></table>
+  ${R.ignored.length?`<label class="chk"><input type="checkbox" id="reconIgn"> auch die ${R.ignored.length} früher ignorierten/gelöschten Termine übernehmen</label>`:""}
+  <div class="row" style="margin-top:8px"><button type="button" class="primary" id="reconGo" ${miss||R.ignored.length?"":"disabled"}>Fehlende jetzt übernehmen</button></div>`;
+}
+async function reconRun(msg){
+  const out=$("reconOut"), von=$("dlgForm").querySelector("[name=reconVon]").value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(von)){ out.textContent="Bitte ein Startdatum wählen."; return; }
+  out.textContent="Kalender wird abgerufen …";
+  try{ reconR=await calReconcile(von); }catch(err){ out.innerHTML=`<span style="color:var(--bad)">Abruf fehlgeschlagen: ${esc(err.message)}</span>`; return; }
+  if(!reconR) return;
+  out.innerHTML=reconHTML(reconR,msg);
+  $("reconGo").onclick=async()=>{
+    const R=reconR, withIgn=!!($("reconIgn")&&$("reconIgn").checked);
+    $("reconGo").disabled=true; out.insertAdjacentHTML("afterbegin","<p>Wird übernommen …</p>");
+    const r=await calReconApply(R,withIgn); render();
+    await reconRun(`✓ ${r.added} Termin(e) übernommen${r.newS?` · ${r.newS} neue(r) Schüler angelegt (⚠️ = Daten ergänzen)`:""}`);
+  };
+}
+
 $("calBtn").onclick=()=>{
   modal("Kalender",
     `${fld("Nur einen bestimmten Monat? (optional)","monat",calMonth)}
@@ -1594,6 +1681,11 @@ $("calBtn").onclick=()=>{
        Danach liest die App den Kalender direkt – es muss nie wieder ein Server laufen.
        Der Schlüssel bleibt verschlüsselt auf diesem Rechner.</p>
        <div class="row" style="margin-top:8px"><button type="button" class="primary" id="gAdd">Google verbinden</button></div>`}
+     ${gsaOn()&&tutorCal()?`<h3 style="margin-top:18px">Vollständiger Abgleich</h3>
+       <p><small>Vergleicht den Nachhilfe-Kalender ab einem Datum bis +1 Jahr mit den Stunden im Dashboard. Es wird erst etwas geändert, wenn du „Fehlende jetzt übernehmen“ klickst.</small></p>
+       ${fld("Ab Datum","reconVon",new Date().getFullYear()+"-01-01","date")}
+       <div class="row" style="margin-top:8px"><button type="button" id="gRecon">Abgleich prüfen</button></div>
+       <div id="reconOut" style="margin-top:8px"></div>`:""}
      <details style="margin-top:18px"><summary>Alternative: lokaler Kalender-Server</summary>
      <p>Holt die Termine aus dem Projekt <i>Nachhilfe Kalender</i> (<code>npm run dev</code>).</p>
      ${fld("Adresse des Kalender-Servers","srv",DB.calServer||"http://localhost:3000")}
@@ -1610,6 +1702,7 @@ $("calBtn").onclick=()=>{
     bridgeSync($("dlgForm").querySelector("[name=srv]").value.trim().replace(/\/+$/,"")); };
   if($("gAdd")) $("gAdd").onclick=()=>{ $("dlg").close(); $("gsaInput").click(); };
   if($("gSync")) $("gSync").onclick=()=>{ calMonth=getM(); googleSync(); };
+  if($("gRecon")) $("gRecon").onclick=()=>reconRun();
   if($("gPick")) $("gPick").onclick=()=>{ $("dlg").close(); gsaPickCalendars(); };
   if($("gDel")) $("gDel").onclick=async()=>{
     if(!confirm("Google-Verbindung entfernen? Der Schlüssel wird aus dem Tresor gelöscht.")) return;
