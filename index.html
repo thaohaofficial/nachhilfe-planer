@@ -447,16 +447,21 @@ async function autoCalSync(force){
     const von=new Date(d0.getTime()-90*864e5).toISOString(), bis=new Date(d0.getTime()+366*864e5).toISOString();
     const items=await gcalEvents(von,bis,tutorCal());
     if(DB!==db) return;                                  // zwischendurch gesperrt
-    const evs=items.filter(e=>e.transparency!=="transparent"&&e.start).map(e=>gEvent({id:e.id,summary:e.summary,
-      start:e.start.dateTime||e.start.date,end:(e.end&&(e.end.dateTime||e.end.date))||null,
-      allDay:!e.start.dateTime})).filter(Boolean).sort((a,b)=>a.ts-b.ts);
+    const evs=items.filter(e=>e.transparency!=="transparent"&&e.start&&!selfDeclined(e))
+      .map(gcalToEv).filter(Boolean).sort((a,b)=>a.ts-b.ts);
     const ign=(DB.calIgnore||[]).map(x=>x.toLowerCase()), g={}, amb=new Set(), seen=calSeen();
     let added=0, dirty=false;
     evs.forEach(e=>{
       if(e.uhrzeit==="") return;                         // ganztägig = kein Unterricht
       if(seen[e.uid]) return;                            // schon einmal übernommen (ggf. bewusst gelöscht)
-      const k=normSum(e.summary); if(!k||k==="(ohne Titel)"||ign.includes(k.toLowerCase())) return;
-      const m=matchStudentStrict(e.summary);
+      let k=normSum(e.summary), m=k&&k!=="(ohne Titel)"?matchStudentStrict(e.summary):null;
+      if(!m&&e.guests.length){                           // Meet/Einladung: Gästenamen zuordnen
+        const gm=[...new Set(e.guests.map(n=>matchStudentStrict(n)).filter(x=>x&&x!==JOB))];
+        if(gm.length===1) m=gm[0]; else if(gm.length>1) m="?";
+        if(!m){ k=e.guests.join(", "); e.summary=k; }     // unbekannter Gast -> Entscheidungs-Liste
+        else if(m==="?") k=e.guests.join(", ");
+      }
+      if(!k||k==="(ohne Titel)"||ign.includes(k.toLowerCase())) return;
       if(m===JOB) return;                                // Nebentätigkeit nicht automatisch
       if(m==="?"){ amb.add(k); return; }
       if(!m){ (g[k] ||= []).push(e); return; }
@@ -1401,7 +1406,13 @@ function expand(c){
   return res;
 }
 
-function matchStudent(summary){
+function matchStudent(summary,guests){
+  const r=matchStudentText(summary);
+  if(r||!guests||!guests.length) return r;
+  const ids=[...new Set(guests.map(g=>matchStudentText(g)).filter(x=>x&&x!==JOB))];
+  return ids.length===1?ids[0]:null;
+}
+function matchStudentText(summary){
   const t=(summary||"").toLowerCase();
   const keys=jobCfg().keys.split(",").map(k=>k.trim().toLowerCase()).filter(k=>k.length>2);
   if(keys.some(k=>t.includes(k))) return JOB;
@@ -1483,6 +1494,8 @@ let gTok=null;                                  // {token,exp} – nur im Speich
 const GCAL_DEF={calIds:[],tutorCalId:""};
 
 const gsa=()=>DB.gsa||null;
+/* Verfügbarkeit: ALLE verbundenen Kalender, auch der Nachhilfe-Kalender, falls er nicht in calIds steht. */
+const availIds=()=>[...new Set([...gsaIds(),tutorCal()].filter(Boolean))];
 const gsaOn=()=>!!(gsa()&&gsa().client_email&&gsa().private_key);
 const gsaIds=()=>{ const c=gsa()||{}; const ids=(c.calIds||[]).filter(Boolean);
   if(ids.length) return ids;
@@ -1539,7 +1552,7 @@ async function gcalEvents(timeMin,timeMax,calId){
   const out=[]; let pageToken="";
   for(let page=0;page<40;page++){                        // Seiten à max. 2500, Obergrenze 100.000 Termine
     const q=new URLSearchParams({timeMin,timeMax,singleEvents:"true",orderBy:"startTime",
-      maxResults:"2500",timeZone:TZ_,fields:"nextPageToken,items(id,summary,start,end,status,transparency)"});
+      maxResults:"2500",timeZone:TZ_,fields:"nextPageToken,items(id,summary,start,end,status,transparency,hangoutLink,organizer(displayName,self),attendees(displayName,self,resource,responseStatus))"});
     if(pageToken) q.set("pageToken",pageToken);
     const j=await gFetch(`${GAPI}/calendars/${encodeURIComponent(calId)}/events?${q}`);
     for(const e of (j.items||[])) if(e.status!=="cancelled") out.push(e);
@@ -1555,7 +1568,7 @@ const dayMid=k=>{ const [y,m,d]=k.split("-").map(Number); return bDate(y,m,d,0,0
    "busy" ist die anonymisierte, zusammengefuehrte Liste ohne Titel – die
    einzige Quelle fuer freie Slots UND fuer den Bild-Export an Schüler. */
 async function gBusyDetailed(timeMin,timeMax){
-  const per=await Promise.all(gsaIds().map(id=>gcalEvents(timeMin,timeMax,id)));
+  const per=await Promise.all(availIds().map(id=>gcalEvents(timeMin,timeMax,id)));
   const named=[];
   per.flat().forEach(e=>{
     if(e.transparency==="transparent") return;          // "Frei" blockiert nicht
@@ -1651,14 +1664,24 @@ async function googleSync(){
   try{ items=await gcalEvents(bDate(Yf,Mf,Df,0,0).toISOString(),
                               bDate(Yt,Mt,Dt+1,0,0).toISOString(), cal); }
   catch(err){ return alert("Google-Abruf fehlgeschlagen:\n"+err.message); }
-  const evs=items.map(e=>gEvent({id:e.id,summary:e.summary,
-      start:e.start.dateTime||e.start.date,
-      end:(e.end&&(e.end.dateTime||e.end.date))||null,
-      allDay:!e.start.dateTime})).filter(Boolean).sort((a,b)=>a.ts-b.ts);
+  const evs=items.filter(e=>e.start).map(gcalToEv).filter(Boolean).sort((a,b)=>a.ts-b.ts);
   $("dlg").close(); calMonth="";
   if(!evs.length) return alert(`Keine Termine gefunden (${r?r.label:"Zeitraum"}).`);
   importModal(evs,r&&r.label);
 }
+
+/* Anzeigenamen eingeladener Gäste (z. B. Google Meet) – nur Namen, nie Adressen;
+   eigener Kalender (self) und Räume (resource) ausgenommen. */
+function guestNames(e){
+  const out=[];
+  (e.attendees||[]).forEach(a=>{ if(a.self||a.resource) return;
+    const n=normSum(a.displayName); if(n&&!n.includes("@")&&!out.includes(n)) out.push(n); });
+  const o=e.organizer; if(o&&!o.self){ const n=normSum(o.displayName); if(n&&!n.includes("@")&&!out.includes(n)) out.push(n); }
+  return out;
+}
+const selfDeclined=e=>(e.attendees||[]).some(a=>a.self&&a.responseStatus==="declined");
+const gcalToEv=e=>gEvent({id:e.id,summary:e.summary,start:e.start.dateTime||e.start.date,
+  end:(e.end&&(e.end.dateTime||e.end.date))||null,allDay:!e.start.dateTime,guests:guestNames(e)});
 
 /* ---- Brücke zum lokalen Projekt "Nachhilfe Kalender" ---- */
 function gEvent(x){
@@ -1667,7 +1690,8 @@ function gEvent(x){
   if(isNaN(d)) return null;
   return {uid:x.id, summary:x.summary||"(ohne Titel)", datum:isoLocal(d),
     uhrzeit:x.allDay?"":`${pad(d.getHours())}:${pad(d.getMinutes())}`,
-    dauer:(x.end&&!x.allDay)?Math.round((new Date(x.end)-d)/60000):null, ts:d.getTime()};
+    dauer:(x.end&&!x.allDay)?Math.round((new Date(x.end)-d)/60000):null, ts:d.getTime(),
+    guests:x.guests||[]};
 }
 async function bridgeSync(srv){
   if(!srv) return alert("Bitte Adresse eintragen.");
@@ -2029,7 +2053,7 @@ function importModal(evs,label){
   const opts=students().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")
     +`<option value="${JOB}">🌸 ${esc(j.name)}</option>`;
   const rows=evs.map((e,i)=>{
-    const dup=students().some(s=>hasSession(s,e))||hasJob(e), m=matchStudent(e.summary);
+    const dup=students().some(s=>hasSession(s,e))||hasJob(e), m=matchStudent(e.summary,e.guests);
     return `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0">
       <label class="chk" style="flex:1;min-width:220px">
         <input type="checkbox" name="t${i}" ${m&&!dup?"checked":""} ${dup?"disabled":""}>
@@ -2066,7 +2090,7 @@ function importModal(evs,label){
       alert(`${n} Nachhilfe-Termin(e)${nj?` und ${nj} Eintrag/Einträge für ${j.name}`:""} übernommen.`);
     },"Importieren");
   // Vorauswahl der Schüler-Dropdowns
-  evs.forEach((e,i)=>{ const m=matchStudent(e.summary), el=$("dlgForm").querySelector(`[name="s${i}"]`); if(m&&el) el.value=m; });
+  evs.forEach((e,i)=>{ const m=matchStudent(e.summary,e.guests), el=$("dlgForm").querySelector(`[name="s${i}"]`); if(m&&el) el.value=m; });
 }
 
 /* Start: mit gemerktem Passwort direkt in die App, sonst Sperrbildschirm. */
