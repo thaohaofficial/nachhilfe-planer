@@ -313,9 +313,10 @@ async function migrateDefaults(){
 }
 async function openApp(){
   $("lock").classList.add("hidden"); $("app").classList.remove("hidden");
-  sel=null; tab="uebersicht"; await migrateDefaults(); render(); resetLockTimer();
+  sel=null; tab="uebersicht"; await migrateDefaults(); render(); resetLockTimer(); startCalSync();
 }
 function lock(){
+  stopCalSync();
   KEY=null; DB=null; sel=null;
   $("app").classList.add("hidden"); $("lock").classList.remove("hidden");
   initLockUI(); $("lockErr").textContent=""; $("pw1").focus();
@@ -367,7 +368,7 @@ function render(){
     : (sel&&stu() ? viewStudent(stu()) : viewDashboard());
   bind();
   if(sel===AVAIL) mountAvailability();
-  if(sel===STUD) loadCalUnknown();
+  if(sel===STUD) renderCalUnknown();
 }
 const STUD="__stud__";
 function renderNav(){
@@ -401,58 +402,135 @@ function viewStudents(){
   <div id="calUnknown"></div>`;
 }
 
-/* ---- Unbekannte Namen aus dem Nachhilfe-Kalender ---- */
-let calUnk={ts:0,groups:null,err:""};
+/* ---- Kalender-Sync: bekannte Schüler automatisch, unbekannte Namen zur Entscheidung ----
+   Direkt nach dem Entsperren und danach alle 5 Minuten. Unbekannte Namen werden
+   NIE automatisch angelegt, sondern landen in calUnk.groups. DB.calSeen merkt sich
+   jede Google-Termin-Nummer, die einmal übernommen wurde – auch wenn die Stunde
+   später gelöscht wird, entsteht sie nicht erneut. */
+let calUnk={ts:0,last:"",groups:{},amb:[],err:"",busy:false,added:0};
+let calTimer=null;
+const CAL_SYNC_MS=5*60000;
 const normSum=t=>(t||"").trim().replace(/\s+/g," ");
-async function loadCalUnknown(force){
+const calSeen=()=>(DB.calSeen ||= {});
+const markSeen=e=>{ if(e&&e.uid) calSeen()[e.uid]=e.datum; };
+/* Eindeutige Zuordnung: Schüler-ID, JOB, "?" (mehrdeutig) oder null (unbekannt). */
+function matchStudentStrict(summary){
+  const t=(summary||"").toLowerCase();
+  const keys=jobCfg().keys.split(",").map(k=>k.trim().toLowerCase()).filter(k=>k.length>2);
+  if(keys.some(k=>t.includes(k))) return JOB;
+  let score=0, ids=[];
+  students().forEach(s=>{
+    let sc=0;
+    [[s.name,3],[s.kuerzel,2],...(s.name||"").split(/\s+/).map(w=>[w,1])]
+      .forEach(([w,p])=>{ if(w&&w.length>2&&t.includes(w.toLowerCase())&&p>sc) sc=p; });
+    if(sc>score){ score=sc; ids=[s.id]; } else if(sc&&sc===score) ids.push(s.id);
+  });
+  return !ids.length?null:ids.length===1?ids[0]:"?";
+}
+const hasUid=e=>students().some(s=>(s.sessions||[]).some(x=>x.icsUid===e.uid));
+
+async function autoCalSync(force){
+  if(!DB||!KEY||!gsaOn()||!tutorCal()||calUnk.busy) return;
+  const db=DB; calUnk.busy=true; setCalStat();
+  let changed=false;
+  try{
+    // Standard-Zeitspanne wie beim leeren Monatsfeld: 90 Tage zurück bis 1 Jahr voraus
+    const d0=new Date(); d0.setHours(0,0,0,0);
+    const von=new Date(d0.getTime()-90*864e5).toISOString(), bis=new Date(d0.getTime()+366*864e5).toISOString();
+    const items=await gcalEvents(von,bis,tutorCal());
+    if(DB!==db) return;                                  // zwischendurch gesperrt
+    const evs=items.filter(e=>e.transparency!=="transparent"&&e.start).map(e=>gEvent({id:e.id,summary:e.summary,
+      start:e.start.dateTime||e.start.date,end:(e.end&&(e.end.dateTime||e.end.date))||null,
+      allDay:!e.start.dateTime})).filter(Boolean).sort((a,b)=>a.ts-b.ts);
+    const ign=(DB.calIgnore||[]).map(x=>x.toLowerCase()), g={}, amb=new Set(), seen=calSeen();
+    let added=0, dirty=false;
+    evs.forEach(e=>{
+      if(e.uhrzeit==="") return;                         // ganztägig = kein Unterricht
+      if(seen[e.uid]) return;                            // schon einmal übernommen (ggf. bewusst gelöscht)
+      const k=normSum(e.summary); if(!k||k==="(ohne Titel)"||ign.includes(k.toLowerCase())) return;
+      const m=matchStudentStrict(e.summary);
+      if(m===JOB) return;                                // Nebentätigkeit nicht automatisch
+      if(m==="?"){ amb.add(k); return; }
+      if(!m){ (g[k] ||= []).push(e); return; }
+      const s=students().find(x=>x.id===m);
+      if(!s) return;
+      if(!hasUid(e)&&!hasSession(s,e)){
+        (s.sessions ||= []).push({id:uid(),icsUid:e.uid,datum:e.datum,uhrzeit:e.uhrzeit,
+          dauer:e.dauer||s.dauer||60,status:"geplant",preis:s.satz||15,bezahlt:false});
+        added++;
+      }
+      seen[e.uid]=e.datum; dirty=true;
+    });
+    // alte Merker aufräumen (> 400 Tage)
+    const cut=isoLocal(new Date(Date.now()-400*864e5));
+    Object.keys(seen).forEach(id=>{ if(seen[id]<cut){ delete seen[id]; dirty=true; } });
+    const oldKeys=Object.keys(calUnk.groups).sort().join("|")+"#"+[...calUnk.amb].sort().join("|");
+    calUnk.groups=g; calUnk.amb=[...amb];
+    changed=added>0||oldKeys!==Object.keys(g).sort().join("|")+"#"+[...amb].sort().join("|")||!!calUnk.err;
+    calUnk.err=""; calUnk.ts=Date.now(); calUnk.added=added;
+    const n=new Date(); calUnk.last=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
+    if(dirty||added) await save();
+  }catch(err){
+    if(DB!==db) return;
+    changed=calUnk.err!==err.message; calUnk.err=err.message;
+  }finally{ calUnk.busy=false; }
+  if(!DB) return;
+  if(changed&&!$("dlg").open&&(sel===null||sel===STUD)) render(); else setCalStat();
+}
+function startCalSync(){
+  clearInterval(calTimer);
+  calUnk={ts:0,last:"",groups:{},amb:[],err:"",busy:false,added:0};
+  if(!gsaOn()) return;
+  autoCalSync(true);
+  calTimer=setInterval(()=>autoCalSync(),CAL_SYNC_MS);
+}
+function stopCalSync(){ clearInterval(calTimer); calTimer=null; calUnk={ts:0,last:"",groups:{},amb:[],err:"",busy:false,added:0}; }
+
+function calStatHTML(){
+  if(!gsaOn()) return "";
+  if(calUnk.busy&&!calUnk.last) return "📅 Kalender wird abgerufen …";
+  if(calUnk.err) return `<span style="color:var(--bad)">📅 Kalender-Abruf fehlgeschlagen: ${esc(calUnk.err)}</span>`;
+  if(!calUnk.last) return "";
+  return `📅 Kalender synchronisiert · ${calUnk.last}${calUnk.busy?" (aktualisiert …)":""}${calUnk.added?` · ${calUnk.added} neue Stunde(n)`:""}`;
+}
+function setCalStat(){ ["calStat","calStat2"].forEach(i=>{ const el=$(i); if(el) el.innerHTML=calStatHTML()||"Kalender wird abgerufen …"; }); }
+const calWaiting=()=>Object.keys(calUnk.groups).length;
+
+function renderCalUnknown(){
   const box=$("calUnknown"); if(!box) return;
   if(!gsaOn()||!tutorCal()){ box.innerHTML=`<div class="card"><h3>📅 Schüler aus dem Kalender</h3>
     <p><small>Google-Kalender ist noch nicht verbunden (📅 Kalender oben). Danach erscheinen hier automatisch Namen, die noch nicht in der Liste sind.</small></p></div>`; return; }
-  if(force||!calUnk.groups||Date.now()-calUnk.ts>5*60000){
-    box.innerHTML=`<div class="card"><h3>📅 Schüler aus dem Kalender</h3><p><small>Lade Kalender …</small></p></div>`;
-    try{
-      const von=new Date(Date.now()-365*864e5).toISOString(), bis=new Date(Date.now()+120*864e5).toISOString();
-      const items=await gcalEvents(von,bis,tutorCal());
-      const evs=items.filter(e=>e.transparency!=="transparent").map(e=>gEvent({id:e.id,summary:e.summary,
-        start:e.start.dateTime||e.start.date,end:(e.end&&(e.end.dateTime||e.end.date))||null,allDay:!e.start.dateTime})).filter(Boolean);
-      const ign=(DB.calIgnore||[]).map(x=>x.toLowerCase()), g={};
-      evs.forEach(e=>{
-        if(e.uhrzeit==="") return;                       // ganztägig = kein Unterricht
-        const k=normSum(e.summary); if(!k||ign.includes(k.toLowerCase())) return;
-        if(matchStudent(e.summary)) return;              // schon bekannt (Schüler oder Nebentätigkeit)
-        (g[k] ||= []).push(e);
-      });
-      calUnk={ts:Date.now(),groups:g,err:""};
-    }catch(err){ calUnk={ts:0,groups:null,err:err.message}; }
-  }
-  if(!$("calUnknown")) return;
-  const g=calUnk.groups||{}, keys=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
-  $("calUnknown").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between">
-    <h3 style="margin:0">📅 Im Kalender, aber noch nicht in der Liste</h3>
-    <button id="calUnkReload" class="ghost">↻ neu laden</button></div>
-    ${calUnk.err?`<p class="pill bad">Kalender-Abruf fehlgeschlagen: ${esc(calUnk.err)}</p>`:""}
-    ${keys.length?`<p><small>Letzte 12 Monate + nächste 4. „Aufnehmen“ legt den Schüler an und trägt alle Termine mit ein
-    (vergangene = erledigt, künftige = geplant).</small></p>
+  const g=calUnk.groups, keys=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
+  box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between">
+    <h3 style="margin:0">📅 Neue Namen im Kalender – deine Entscheidung</h3>
+    <button id="calUnkReload" class="ghost">↻ jetzt abrufen</button></div>
+    <p><small id="calStat2">${calStatHTML()||"Kalender wird abgerufen …"}</small></p>
+    ${keys.length?`<p><small>Diese Namen sind noch nicht in der Schülerliste und werden <b>nie automatisch</b> angelegt.
+    „Übernehmen“ legt den Schüler an und trägt alle zugehörigen Termine als geplant ein, „Ignorieren“ blendet den Namen aus.</small></p>
     <div class="list">${keys.map((k,i)=>{const xs=g[k], h=xs.reduce((a,e)=>a+(e.dauer||60),0)/60;
       const past=xs.filter(e=>e.ts<Date.now()).length;
       return `<div class="row" style="justify-content:space-between">
         <span><b>${esc(k)}</b><br><small>${xs.length} Termine (${past} vergangen) · ${stdFmt(h)} Std · zuletzt ${deDate(xs[xs.length-1].datum)}</small></span>
-        <span><button class="primary" data-unkadd="${i}">+ Aufnehmen</button>
+        <span><button class="primary" data-unkadd="${i}">Übernehmen</button>
         <button class="ghost" data-unkign="${i}" title="Nicht mehr anzeigen (z. B. Pause, privat)">Ignorieren</button></span></div>`}).join("")}</div>`
-    :(calUnk.err?"":`<p class="empty">✓ Alle Namen im Kalender sind schon eingetragen.</p>`)}</div>`;
-  $("calUnkReload").onclick=()=>loadCalUnknown(true);
+    :(calUnk.err||!calUnk.last?"":`<p class="empty">✓ Keine neuen Namen – alles zugeordnet.</p>`)}
+    ${calUnk.amb.length?`<p class="pill warn" style="display:inline-block">Unklare Zuordnung (mehrere passende Schüler), nicht importiert: ${calUnk.amb.map(esc).join(", ")}
+    – bitte über 📅 Kalender → Termine abrufen zuordnen.</p>`:""}</div>`;
+  $("calUnkReload").onclick=()=>autoCalSync(true);
+  if(!calUnk.last&&!calUnk.busy&&!calUnk.err) autoCalSync(true);
   document.querySelectorAll("[data-unkadd]").forEach(b=>b.onclick=()=>{
     const k=keys[+b.dataset.unkadd], evs=g[k];
     const last=evs[evs.length-1];
     studentModal(null,{name:k.replace(/^(nachhilfe|nh)\s*[-:–]?\s*/i,"").trim()||k,dauer:last.dauer||60},o=>{
-      evs.forEach(e=>{ if(hasSession(o,e)) return;
+      evs.forEach(e=>{ markSeen(e); if(hasUid(e)||hasSession(o,e)) return;
         (o.sessions ||= []).push({id:uid(),icsUid:e.uid,datum:e.datum,uhrzeit:e.uhrzeit,
-          dauer:e.dauer||o.dauer||60,status:e.ts<Date.now()?"erledigt":"geplant",preis:o.satz||15,bezahlt:false}); });
-      calUnk.groups=null; sel=STUD;
+          dauer:e.dauer||o.dauer||60,status:"geplant",preis:o.satz||15,bezahlt:false}); });
+      delete calUnk.groups[k]; sel=STUD;
     });
   });
   document.querySelectorAll("[data-unkign]").forEach(b=>b.onclick=async()=>{
-    (DB.calIgnore ||= []).push(keys[+b.dataset.unkign]); delete g[keys[+b.dataset.unkign]]; await save(); loadCalUnknown(); });
+    const k=keys[+b.dataset.unkign];
+    (DB.calIgnore ||= []).push(k); delete calUnk.groups[k]; await save(); render(); });
 }
 function openCount(s){ // wackelige/offene Themen
   return (s.topics||[]).filter(t=>t.status!=="sicher").length;
@@ -506,10 +584,14 @@ function viewDashboard(){
     <div class="row" style="justify-content:space-between"><span>⚠️ <b>${lb?`Letztes Backup vor ${tage} Tagen`:"Noch kein Backup gespeichert"}.</b>
     Ohne .npv-Backup sind alle Daten bei Browser-Problemen weg.</span>
     <button class="primary" id="bannerBackup">Jetzt Backup speichern</button></div></div>`:"";
-  return backupBanner+`
+  const calBanner=calWaiting()?`<div class="card" style="border:2px solid var(--accent)">
+    <div class="row" style="justify-content:space-between"><span>📅 <b>${calWaiting()} neue${calWaiting()===1?"r Name":" Namen"} im Kalender</b> –
+    noch nicht in der Schülerliste, wartet auf deine Entscheidung.</span>
+    <button class="primary" id="bannerCal">Zur Entscheidung</button></div></div>`:"";
+  return backupBanner+calBanner+`
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">Übersicht</h2>
+      <h2 style="margin:0">Übersicht <small id="calStat" style="font-weight:400;margin-left:10px">${calStatHTML()}</small></h2>
       <a href="#" id="gotoEarn"><small>💶 Alle Einnahmen ansehen ›</small></a>
     </div>
     <div class="kpi" style="margin-top:12px">
@@ -1058,6 +1140,7 @@ function bind(){
   const s=stu();
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
   on("bannerBackup",()=>$("exportBtn").click());
+  on("bannerCal",()=>{ sel=STUD; render(); });
   document.querySelectorAll("[data-etab]").forEach(b=>b.onclick=()=>{earnView=b.dataset.etab;render()});
   const ysel=$("yearSel"); if(ysel) ysel.onchange=()=>{earnYear=ysel.value;render()};
   on("taxExport",taxExport);
@@ -1375,7 +1458,7 @@ $("calBtn").onclick=()=>{
   if($("gPick")) $("gPick").onclick=()=>{ $("dlg").close(); gsaPickCalendars(); };
   if($("gDel")) $("gDel").onclick=async()=>{
     if(!confirm("Google-Verbindung entfernen? Der Schlüssel wird aus dem Tresor gelöscht.")) return;
-    delete DB.gsa; gTok=null; lastBusy=[]; await save(); $("dlg").close(); render(); };
+    delete DB.gsa; stopCalSync(); gTok=null; lastBusy=[]; await save(); $("dlg").close(); render(); };
 };
 
 /* ========== Google Kalender direkt – ohne laufenden Server ==========
@@ -1490,7 +1573,7 @@ $("gsaInput").onchange=async e=>{
   DB.gsa={client_email:j.client_email,private_key:j.private_key,
     calIds:(Array.isArray(j.calIds)&&j.calIds.length)?j.calIds:(alt.calIds||[]),
     tutorCalId:j.tutorCalId||alt.tutorCalId||""};
-  gTok=null; await save();
+  gTok=null; await save(); startCalSync();
   // Bringt die Datei die Kalender schon mit, ist nichts mehr auszufuellen.
   if(gsaIds().length&&DB.gsa.tutorCalId){
     render();
@@ -1524,7 +1607,7 @@ async function gsaPickCalendars(){
         return false;
       }
       DB.gsa={...gsa(),calIds:ids.length?ids:[tutor],tutorCalId:tutor};
-      lastBusy=[];
+      lastBusy=[]; startCalSync();
     },"Übernehmen");
 
   $("gTest").onclick=async()=>{
@@ -1952,6 +2035,7 @@ function importModal(evs,label){
       evs.forEach((e,i)=>{
         if(!d["t"+i]) return;
         const ziel=d["s"+i];
+        if(ziel) markSeen(e);
         if(ziel===JOB){
           if(hasJob(e)) return;
           const dm=e.dauer||60;
