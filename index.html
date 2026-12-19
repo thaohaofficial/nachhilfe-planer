@@ -83,6 +83,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .chk input{width:auto}
 .muted-line{white-space:pre-wrap}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
+/* Ausgaben / Auswertung */
+.chart{width:100%;height:auto;display:block}
+.chart .bar{filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
+.chart text{fill:var(--muted);font-size:11px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.mtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.mtab th,.mtab td{padding:4px 6px;text-align:right;border-top:1px solid var(--line)}
+.mtab th:first-child,.mtab td:first-child{text-align:left}
 @media print{header,aside,.tabs,button{display:none!important}main{display:block}.card{border:none;page-break-inside:avoid}}
 </style>
 </head>
@@ -284,6 +293,7 @@ $("lockForm").addEventListener("submit",async e=>{
 async function migrateDefaults(){
   let dirty=false;
   if(!DB.jobs){ DB.jobs=[]; dirty=true; }
+  if(!Array.isArray(DB.expenses)){ DB.expenses=[]; dirty=true; }   // alte Backups ohne Ausgaben
   if(!DB.todos){ DB.todos=[]; dirty=true; }
   if(DB.jobName===undefined){ DB.jobName="Flower Shop"; DB.jobSatz=10; DB.jobKeys="flower shop, blumen"; dirty=true; }
   if(!DB.defaultsV2){
@@ -531,7 +541,15 @@ function viewDashboard(){
   </div>`;
 }
 
+let earnView="einnahmen", earnYear=today().slice(0,4);
+function earnTabs(){
+  return `<div class="tabs"><button data-etab="einnahmen" class="${earnView==="einnahmen"?"active":""}">💶 Einnahmen</button>
+    <button data-etab="ausgaben" class="${earnView==="ausgaben"?"active":""}">🧾 Ausgaben &amp; Auswertung</button></div>`;
+}
 function viewEarnings(){
+  return earnTabs()+(earnView==="ausgaben"?viewExpenses():viewIncome());
+}
+function viewIncome(){
   const all=[];
   students().forEach(s=>(s.sessions||[]).forEach(x=>all.push({...x,s})));
   const done=all.filter(x=>x.status==="erledigt");
@@ -606,6 +624,154 @@ function viewEarnings(){
         </div>
       </div>`;
     }).join("")}</div></div>`; })():""}`;
+}
+
+/* ---------- Ausgaben, Jahresauswertung, Steuer-Export ---------- */
+const EXP_CATS=["Material","Software & Tools","KI-Dienste","Sonstiges"];
+const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+function expenses(){ return Array.isArray(DB.expenses)?DB.expenses:(DB.expenses=[]); }
+const num=v=>{ const n=parseFloat(String(v??"").replace(",",".")); return isFinite(n)?n:0; };
+const r2=n=>Math.round(n*100)/100;
+/* Bezahlte Einnahmen (Nachhilfe + Nebentätigkeit) als flache Liste; Stichtag = Zahlungsdatum, sonst Leistungsdatum. */
+function paidIncome(){
+  const out=[];
+  students().forEach(s=>(s.sessions||[]).filter(x=>x.status==="erledigt"&&x.bezahlt).forEach(x=>
+    out.push({quelle:"Nachhilfe",detail:s.vermittlung||"Privat",datum:x.datum,bezahltAm:x.bezahltAm||x.datum,betrag:+x.preis||0})));
+  jobs().filter(x=>x.bezahlt).forEach(x=>
+    out.push({quelle:"Nebentätigkeit",detail:jobCfg().name,datum:x.datum,bezahltAm:x.bezahltAm||x.datum,betrag:+x.preis||0}));
+  return out;
+}
+function yearStats(y){
+  const inc=Array(12).fill(0), exp=Array(12).fill(0), cat={};
+  EXP_CATS.forEach(c=>cat[c]=0);
+  paidIncome().forEach(x=>{ if(x.bezahltAm.startsWith(y)) inc[+x.bezahltAm.slice(5,7)-1]+=x.betrag; });
+  expenses().forEach(x=>{ if((x.datum||"").startsWith(y)){ const b=num(x.betrag);
+    exp[+x.datum.slice(5,7)-1]+=b; cat[x.kategorie in cat?x.kategorie:"Sonstiges"]+=b; } });
+  const gew=inc.map((v,i)=>v-exp[i]);
+  const sum=a=>a.reduce((p,c)=>p+c,0);
+  return {inc,exp,gew,cat,incT:sum(inc),expT:sum(exp),gewT:sum(inc)-sum(exp)};
+}
+function niceMax(v){ if(v<=0) return 10; const e=Math.pow(10,Math.floor(Math.log10(v))), f=v/e;
+  return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e; }
+function chartSVG(st){
+  const W=720,H=300,L=52,R=10,T=14,B=28, iw=W-L-R, ih=H-T-B;
+  const mx=niceMax(Math.max(...st.inc,...st.exp,...st.gew,0));
+  const mn=Math.min(...st.gew,0), mnN=mn<0?-niceMax(-mn):0;
+  const span=mx-mnN, y=v=>T+(mx-v)/span*ih, y0=y(0);
+  const ticks=[]; const step=span/4; for(let i=0;i<=4;i++) ticks.push(mnN+step*i);
+  const gw=iw/12, bw=Math.min(15,gw/3.6);
+  const defs=[["gi","--ok"],["ga","--bad"],["gg","--accent"]].map(([id,c])=>
+    `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(${c});stop-opacity:1"/><stop offset="1" style="stop-color:var(${c});stop-opacity:.68"/></linearGradient>`).join("");
+  const fmt=v=>Math.round(v).toLocaleString("de-DE")+" €";
+  let g=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Einnahmen, Ausgaben und Gewinn pro Monat"><defs>${defs}</defs>`;
+  ticks.forEach(t=>{ g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--line)" stroke-width="1"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`; });
+  for(let m=0;m<12;m++){
+    const cx=L+gw*m+gw/2;
+    [[st.inc[m],"gi","Einnahmen"],[st.exp[m],"ga","Ausgaben"],[st.gew[m],"gg","Gewinn"]].forEach(([v,gid,name],k)=>{
+      const x=cx+(k-1)*(bw+2)-bw/2, yy=y(Math.max(v,0)), h=Math.max(Math.abs(y(v)-y0),v?1.5:0);
+      if(v) g+=`<rect class="bar" x="${x.toFixed(1)}" y="${(v>=0?yy:y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="url(#${gid})"><title>${MONATE[m]} – ${name}: ${eur(v)}</title></rect>`;
+    });
+    g+=`<text x="${cx}" y="${H-9}" text-anchor="middle">${MONATE[m]}</text>`;
+  }
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" style="stroke:var(--muted)" stroke-width="1.2"/></svg>`;
+  return g;
+}
+function viewExpenses(){
+  const y=earnYear, st=yearStats(y), mNow=+today().slice(5,7)-1, nowStats=yearStats(today().slice(0,4));
+  const ys=new Set([today().slice(0,4),y]);
+  paidIncome().forEach(x=>ys.add(x.bezahltAm.slice(0,4))); expenses().forEach(x=>x.datum&&ys.add(x.datum.slice(0,4)));
+  const list=expenses().filter(x=>(x.datum||"").startsWith(y)).sort((a,b)=>b.datum.localeCompare(a.datum));
+  const mon={}; list.forEach(x=>{ (mon[x.datum.slice(0,7)] ||= []).push(x); });
+  const col=v=>v<0?"var(--bad)":"var(--ok)";
+  return `
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">🧾 Jahresauswertung</h2>
+      <div class="row"><select id="yearSel" style="width:auto">${[...ys].sort().reverse().map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select>
+      <button class="primary" id="taxExport">Steuer-Export (CSV)</button></div>
+    </div>
+    <div class="kpi" style="margin-top:12px">
+      <div><small>Einnahmen ${y} (bezahlt)</small><b>${eur(st.incT)}</b></div>
+      <div><small>Ausgaben ${y}</small><b>${eur(st.expT)}</b></div>
+      <div><small>Gewinn ${y}</small><b style="color:${col(st.gewT)}">${eur(st.gewT)}</b></div>
+      <div><small>Gewinn ${MONATE[mNow]} ${today().slice(0,4)}</small><b style="color:${col(nowStats.gew[mNow])}">${eur(nowStats.gew[mNow])}</b>
+        <small>${eur(nowStats.inc[mNow])} − ${eur(nowStats.exp[mNow])}</small></div>
+    </div>
+    <div class="legend" style="margin:14px 0 4px">
+      <span><i style="background:var(--ok)"></i>Einnahmen</span><span><i style="background:var(--bad)"></i>Ausgaben</span><span><i style="background:var(--accent)"></i>Gewinn</span></div>
+    ${chartSVG(st)}
+    <table class="mtab"><tr><th>Monat</th><th>Einnahmen</th><th>Ausgaben</th><th>Gewinn</th></tr>
+      ${MONATE.map((n,i)=>`<tr><td>${n}</td><td>${eur(st.inc[i])}</td><td>${eur(st.exp[i])}</td><td style="color:${col(st.gew[i])}">${eur(st.gew[i])}</td></tr>`).join("")}
+    </table>
+    <p><small>Einnahmen = bezahlte Nachhilfe-Stunden und Nebentätigkeit, nach Zahlungsdatum. Offene Beträge zählen nicht.</small></p>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Ausgaben ${y}</h3>
+      <button class="primary" id="newExp">+ Ausgabe</button></div>
+    <div class="row" style="margin-top:6px">${EXP_CATS.map(c=>`<span class="pill">${esc(c)}: <b>${eur(st.cat[c])}</b></span>`).join("")}</div>
+    ${Object.entries(mon).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,xs])=>`
+      <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:8px">
+        <div class="row" style="justify-content:space-between">
+          <b>${k.split("-").reverse().join("/")} <small>· ${eur(xs.reduce((a,x)=>a+num(x.betrag),0))}</small></b>
+          <button data-expcopyall="${k}" title="Alle Ausgaben dieses Monats in den nächsten Monat übernehmen">+1 Monat kopieren</button></div>
+        <div class="list">${xs.map(x=>`<div class="row" style="justify-content:space-between">
+          <span>${deDate(x.datum)} · ${esc(x.beschreibung||"–")} <span class="pill">${esc(x.kategorie)}</span></span>
+          <span><b>${eur(num(x.betrag))}</b>
+            <button class="ghost" data-expcopy="${x.id}" title="Diese Ausgabe +1 Monat kopieren">⎘</button>
+            <button class="ghost" data-expedit="${x.id}">✎</button>
+            <button class="ghost danger" data-expdel="${x.id}">✕</button></span></div>`).join("")}</div>
+      </div>`).join("")||`<div class="empty" style="margin-top:10px">Noch keine Ausgaben in ${y}.</div>`}
+  </div>`;
+}
+function expModal(x){
+  const n=!x, v={datum:today(),kategorie:EXP_CATS[0],beschreibung:"",betrag:"",...(x||{})};
+  modal(n?"Neue Ausgabe":"Ausgabe bearbeiten",
+    `<div class="grid2"><div>${fld("Datum","datum",v.datum,"date","required")}</div>
+     <div>${fld("Betrag €","betrag",v.betrag,"number",'step="0.01" min="0" required')}</div></div>
+     ${sel_("Kategorie","kategorie",v.kategorie,EXP_CATS.map(c=>[c,esc(c)]))}
+     ${fld("Beschreibung","beschreibung",v.beschreibung,"text",'placeholder="z. B. Claude Abo, Miro, Kopien"')}`,
+    d=>{ if(!d.datum||!(num(d.betrag)>0)) return false;
+      const o={datum:d.datum,kategorie:d.kategorie,beschreibung:d.beschreibung.trim(),betrag:r2(num(d.betrag))};
+      if(n){ expenses().push({id:uid(),...o}); earnYear=o.datum.slice(0,4); } else Object.assign(x,o); });
+}
+/* Datum +1 Monat (Tag wird auf Monatsende gekürzt, z. B. 31.01. → 28.02.) */
+function plusMonth(d){
+  let [Y,M,D]=d.split("-").map(Number); M++; if(M>12){M=1;Y++;}
+  const last=new Date(Y,M,0).getDate();
+  return `${Y}-${pad(M)}-${pad(Math.min(D,last))}`;
+}
+/* Kopiert Ausgaben in den Folgemonat; überspringt, was dort schon identisch existiert. Gibt Anzahl zurück. */
+function copyExpenses(xs){
+  let n=0;
+  xs.forEach(x=>{ const nd=plusMonth(x.datum);
+    const dup=expenses().some(o=>o.datum.slice(0,7)===nd.slice(0,7)&&o.kategorie===x.kategorie&&(o.beschreibung||"")===(x.beschreibung||"")&&num(o.betrag)===num(x.betrag));
+    if(!dup){ expenses().push({id:uid(),datum:nd,kategorie:x.kategorie,beschreibung:x.beschreibung||"",betrag:x.betrag}); n++; } });
+  return n;
+}
+/* CSV: Semikolon, Dezimalkomma, UTF-8 mit BOM (Excel erkennt Umlaute) */
+const csvNum=n=>(Math.round(n*100)/100).toFixed(2).replace(".",",");
+function csvCell(v){ let t=String(v??"");
+  if(/^[=+\-@\t\r]/.test(t)) t="'"+t;                      // Formel-Injection entschärfen
+  return /[;"\r\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t; }
+function taxExport(){
+  const y=earnYear, st=yearStats(y), rows=[];
+  const add=(...c)=>rows.push(c.map(csvCell).join(";")), addN=(l,n)=>rows.push(csvCell(l)+";"+csvNum(n));
+  add(`Steuer-Export ${y}`); add(`Erstellt am ${deDate(today())}`); add();
+  add("Jahressummen","Betrag in EUR");
+  const inc=paidIncome().filter(x=>x.bezahltAm.startsWith(y));
+  addN("Einnahmen Nachhilfe (bezahlt)",inc.filter(x=>x.quelle==="Nachhilfe").reduce((a,x)=>a+x.betrag,0));
+  addN("Einnahmen Nebentätigkeit (bezahlt)",inc.filter(x=>x.quelle!=="Nachhilfe").reduce((a,x)=>a+x.betrag,0));
+  addN("Einnahmen gesamt",st.incT);
+  EXP_CATS.forEach(c=>addN("Ausgaben "+c,st.cat[c]));
+  addN("Ausgaben gesamt",st.expT); addN("Gewinn (Einnahmen − Ausgaben)",st.gewT); add();
+  add("Einnahmen (bezahlt)"); add("Bezahlt am","Leistungsdatum","Art","Vermittlung / Bezeichnung","Betrag in EUR");
+  inc.sort((a,b)=>a.bezahltAm.localeCompare(b.bezahltAm)).forEach(x=>rows.push([deDate(x.bezahltAm),deDate(x.datum),x.quelle,x.detail].map(csvCell).join(";")+";"+csvNum(x.betrag)));
+  add(); add("Ausgaben"); add("Datum","Kategorie","Beschreibung","Betrag in EUR");
+  expenses().filter(x=>(x.datum||"").startsWith(y)).sort((a,b)=>a.datum.localeCompare(b.datum))
+    .forEach(x=>rows.push([deDate(x.datum),x.kategorie,x.beschreibung||""].map(csvCell).join(";")+";"+csvNum(num(x.betrag))));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\uFEFF"+rows.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+  a.download=`steuer-export-${y}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
 /* ---------- To-Do: eigene Aufgaben (nicht die der Schüler) ---------- */
@@ -928,6 +1094,20 @@ function bind(){
     const t=todos().find(x=>x.id===b.dataset.tundo); t.erledigt=false; await save(); render()});
   document.querySelectorAll("[data-tdel]").forEach(b=>b.onclick=async()=>{
     DB.todos=todos().filter(x=>x.id!==b.dataset.tdel); await save(); render()});
+  document.querySelectorAll("[data-etab]").forEach(b=>b.onclick=()=>{earnView=b.dataset.etab;render()});
+  const ysel=$("yearSel"); if(ysel) ysel.onchange=()=>{earnYear=ysel.value;render()};
+  on("taxExport",taxExport);
+  on("newExp",()=>expModal(null));
+  document.querySelectorAll("[data-expedit]").forEach(b=>b.onclick=()=>expModal(expenses().find(x=>x.id===b.dataset.expedit)));
+  document.querySelectorAll("[data-expdel]").forEach(b=>b.onclick=async()=>{
+    if(confirm("Ausgabe löschen?")){DB.expenses=expenses().filter(x=>x.id!==b.dataset.expdel);await save();render()}});
+  document.querySelectorAll("[data-expcopy]").forEach(b=>b.onclick=async()=>{
+    const x=expenses().find(o=>o.id===b.dataset.expcopy); if(!x) return;
+    if(!copyExpenses([x])) alert("Im nächsten Monat gibt es diese Ausgabe schon.");
+    await save(); render()});
+  document.querySelectorAll("[data-expcopyall]").forEach(b=>b.onclick=async()=>{
+    const k=b.dataset.expcopyall, n=copyExpenses(expenses().filter(x=>x.datum.startsWith(k)));
+    await save(); render(); if(!n) alert("Alles ist im nächsten Monat schon vorhanden."); });
   on("newJob",()=>jobModal(null));
   on("jobSettings",jobSettingsModal);
   document.querySelectorAll("[data-jedit]").forEach(b=>b.onclick=()=>jobModal(jobs().find(x=>x.id===b.dataset.jedit)));
