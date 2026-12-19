@@ -457,14 +457,14 @@ const FACH_KURZ={MA:"Mathe",MATHE:"Mathe",DE:"Deutsch",D:"Deutsch",ENG:"Englisch
 function parseCalName(text){
   const t=normSum(text), par=(t.match(/\([^)]*\)/g)||[]).join(" ");
   const kl=t.match(/\bkl(?:asse|\.)?\s*(\d{1,2})/i);
-  let ts=false;
+  let verm="";
   const name=t.replace(/\([^)]*\)/g," ")
-    .replace(/^\s*(?:ts|tutorspace)\b[\s:\-–]*/i,()=>{ts=true;return"";})
+    .replace(/^\s*(ts|tutorspace|cc|clevercoach)\b[\s:\-–]*/i,(m,k)=>{verm=/^t/i.test(k)?"TutorSpace":"CleverCoach";return"";})
     .replace(/^\s*(?:nachhilfe|nh)\b\s*[-:–]?\s*/i,"")
     .replace(/\bkl(?:asse|\.)?\s*\d{1,2}\w*/ig," ")
     .replace(/[-–:,/]+\s*$/,"").replace(/\s+/g," ").trim();
   const f=[...new Set(par.replace(/[()]/g," ").split(/[\s\/,&+]+/).map(w=>FACH_KURZ[w.toUpperCase()]).filter(Boolean))];
-  return {name,klasse:kl?kl[1]:"",faecher:f.join(", "),ts};
+  return {name,klasse:kl?kl[1]:"",faecher:f.join(", "),verm};
 }
 /* Legt bei unbekanntem/mehrdeutigem Kalender-Namen den Schüler selbst an (oder nimmt den mit exakt gleichem Namen). */
 function autoStudent(k,cands,e){
@@ -477,15 +477,16 @@ function autoStudent(k,cands,e){
     if(c.length===1) st=c[0];
   }
   if(st){ if(!String(st.klasse||"").trim()&&p.klasse) st.klasse=p.klasse;
-          if(!String(st.faecher||"").trim()&&p.faecher) st.faecher=p.faecher; return {s:st,neu:false}; }
+          if(!String(st.faecher||"").trim()&&p.faecher) st.faecher=p.faecher;
+          if(!String(st.vermittlung||"").trim()&&p.verm) st.vermittlung=p.verm; return {s:st,neu:false}; }
   const amb=cands.map(id=>(students().find(x=>x.id===id)||{}).name).filter(Boolean);
   st={id:uid(),name:p.name,kuerzel:"",klasse:p.klasse,schule:"",faecher:p.faecher,kontakt:"",satz:15,dauer:e.dauer||60,
-    vermittlung:p.ts?"TutorSpace":"Privat",ziele:"",aktiv:true,topics:[],sessions:[],created:today(),autoKal:true,
+    vermittlung:p.verm,ziele:"",aktiv:true,topics:[],sessions:[],created:today(),autoKal:true,
     notizen:"Automatisch aus dem Kalender angelegt (Titel: "+normSum(k)+")."+(amb.length?" Name war mehrdeutig ("+amb.join(", ")+") – bitte prüfen, ob es ein bestehender Schüler ist.":"")};
   students().push(st); return {s:st,neu:true};
 }
 /* Kleines Symbol am Namen, solange wichtige Daten fehlen. */
-const MUSS_FELDER=[["klasse","Klasse"],["faecher","Fächer"],["kontakt","Kontakt"]];
+const MUSS_FELDER=[["klasse","Klasse"],["faecher","Fächer"],["vermittlung","Vermittlung"]];
 const fehlt=s=>s.aktiv===false?[]:MUSS_FELDER.filter(([k])=>!String(s[k]||"").trim()).map(([,l])=>l);
 const unvollst=s=>{ const f=fehlt(s); return f.length?` <span class="incomplete" title="Daten fehlen: ${f.join(", ")}" aria-label="Daten fehlen: ${f.join(", ")}">⚠️</span>`:""; };
 const hasUid=e=>students().some(s=>(s.sessions||[]).some(x=>x.icsUid===e.uid));
@@ -1342,7 +1343,7 @@ function studentModal(s,pre,after){
      <div>${fld("Klasse","klasse",s?.klasse)}</div><div>${fld("Schule","schule",s?.schule)}</div>
      <div>${fld("Fächer (Komma)","faecher",s?.faecher)}</div><div>${fld("Kontakt (Eltern/Telefon)","kontakt",s?.kontakt)}</div>
      <div>${fld("Stundensatz €","satz",s?.satz??15,"number",'step="0.5"')}</div><div>${fld("Dauer (min)","dauer",s?.dauer??60,"number")}</div>
-     <div>${sel_("Vermittlung","vermittlung",s?.vermittlung||"Privat",VERMITTLUNGEN.map(v=>[v,v]))}</div></div>
+     <div>${sel_("Vermittlung","vermittlung",s?.vermittlung||(s?.id?"":"Privat"),(s?.id&&!s.vermittlung?[["","– bitte wählen –"]]:[]).concat(VERMITTLUNGEN.map(v=>[v,v])))}</div></div>
      ${area("Ziele (z. B. Note verbessern, Klausur am …)","ziele",s?.ziele)}
      ${area("Notizen (Lerntyp, was funktioniert, was nicht)","notizen",s?.notizen)}
      <label class="chk"><input type="checkbox" name="aktiv" ${s?.aktiv!==false?"checked":""}> aktiv</label>`,
