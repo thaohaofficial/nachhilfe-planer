@@ -506,6 +506,9 @@ function viewDashboard(){
       <div><small>Stunden diesen Monat</small><b>${p.length}</b><small>${stdFmt(zeitstunden(p))} Zeitstunden</small></div>
       <div><small>Verdient diesen Monat</small><b>${eur(summe(p))}</b><small>davon bezahlt: ${eur(summe(p.filter(x=>x.bezahlt)))}</small></div>
       <div><small>Aktive Schüler</small><b>${students().filter(s=>s.aktiv!==false).length}</b><small>${geplant.length} Termine geplant</small></div>
+      ${(()=>{ const t=today(), ms=yearStats(t.slice(0,4)), i=+t.slice(5,7)-1, g=ms.gew[i];
+        return `<div id="kpiProfit" style="cursor:pointer" title="Zur Ausgaben-Auswertung"><small>Ausgaben ${MONATE[i]}</small><b>${eur(ms.exp[i])}</b><small>Einnahmen bezahlt: ${eur(ms.inc[i])}</small></div>
+        <div id="kpiProfit2" style="cursor:pointer" title="Zur Ausgaben-Auswertung"><small>Gewinn ${MONATE[i]}</small><b style="color:${g<0?"var(--bad)":"var(--ok)"}">${eur(g)}</b><small>bezahlt − Ausgaben</small></div>`; })()}
     </div>
   </div>
   ${ueberfaellig.length?`<div class="card"><h3>Noch nicht nachbereitet</h3>
@@ -633,12 +636,14 @@ function expenses(){ return Array.isArray(DB.expenses)?DB.expenses:(DB.expenses=
 const num=v=>{ const n=parseFloat(String(v??"").replace(",",".")); return isFinite(n)?n:0; };
 const r2=n=>Math.round(n*100)/100;
 /* Bezahlte Einnahmen (Nachhilfe + Nebentätigkeit) als flache Liste; Stichtag = Zahlungsdatum, sonst Leistungsdatum. */
+const zahlDatum=x=>/^\d{4}-\d{2}-\d{2}/.test(x.bezahltAm||"")?x.bezahltAm:(x.datum||today());
+const kuerzelOf=s=>s.kuerzel||(s.name||"").split(" ").filter(Boolean).map(w=>w[0]).join("").toUpperCase()||"–";
 function paidIncome(){
   const out=[];
   students().forEach(s=>(s.sessions||[]).filter(x=>x.status==="erledigt"&&x.bezahlt).forEach(x=>
-    out.push({quelle:"Nachhilfe",detail:s.vermittlung||"Privat",datum:x.datum,bezahltAm:x.bezahltAm||x.datum,betrag:+x.preis||0})));
+    out.push({quelle:"Nachhilfe",detail:kuerzelOf(s)+" · "+(s.vermittlung||"Privat"),datum:x.datum,bezahltAm:zahlDatum(x),betrag:+x.preis||0})));
   jobs().filter(x=>x.bezahlt).forEach(x=>
-    out.push({quelle:"Nebentätigkeit",detail:jobCfg().name,datum:x.datum,bezahltAm:x.bezahltAm||x.datum,betrag:+x.preis||0}));
+    out.push({quelle:"Nebentätigkeit",detail:jobCfg().name,datum:x.datum,bezahltAm:zahlDatum(x),betrag:+x.preis||0}));
   return out;
 }
 function yearStats(y){
@@ -764,7 +769,7 @@ function taxExport(){
   addN("Einnahmen gesamt",st.incT);
   EXP_CATS.forEach(c=>addN("Ausgaben "+c,st.cat[c]));
   addN("Ausgaben gesamt",st.expT); addN("Gewinn (Einnahmen − Ausgaben)",st.gewT); add();
-  add("Einnahmen (bezahlt)"); add("Bezahlt am","Leistungsdatum","Art","Vermittlung / Bezeichnung","Betrag in EUR");
+  add("Einnahmen (bezahlt)"); add("Bezahlt am","Leistungsdatum","Art","Zuordnung (Kürzel · Vermittlung / Job)","Betrag in EUR");
   inc.sort((a,b)=>a.bezahltAm.localeCompare(b.bezahltAm)).forEach(x=>rows.push([deDate(x.bezahltAm),deDate(x.datum),x.quelle,x.detail].map(csvCell).join(";")+";"+csvNum(x.betrag)));
   add(); add("Ausgaben"); add("Datum","Kategorie","Beschreibung","Betrag in EUR");
   expenses().filter(x=>(x.datum||"").startsWith(y)).sort((a,b)=>a.datum.localeCompare(b.datum))
@@ -1046,6 +1051,7 @@ function bind(){
   const ns=$("newStudent"); if(ns) ns.onclick=()=>studentModal(null);
   const ps=$("periodSel"); if(ps) ps.onchange=()=>{dashPeriod=ps.value;render()};
   const ko=$("kpiOpen"); if(ko) ko.onclick=payModal;
+  ["kpiProfit","kpiProfit2"].forEach(id=>{ const e=$(id); if(e) e.onclick=()=>{ sel=EARN; earnView="ausgaben"; earnYear=today().slice(0,4); render(); }; });
   const ge=$("gotoEarn"); if(ge) ge.onclick=e=>{ e.preventDefault(); sel=EARN; render(); };
   document.querySelectorAll("[data-nachber]").forEach(b=>b.onclick=()=>{
     const [sid,xid]=b.dataset.nachber.split("|");
