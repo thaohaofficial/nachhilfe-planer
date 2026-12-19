@@ -28,12 +28,27 @@
 </div>
 <script>
 /* ---- Öffentliche, anonyme Verfügbarkeits-Ansicht für Schüler ----------
-   Zeigt NUR freie/belegte Zeiträume (keine Titel, keine Namen), per
-   Google-Calendar-API-Key mit Read-only-Zugriff auf einen einzelnen,
-   öffentlich freigegebenen Kalender ("Nur Frei/Beschäftigt sichtbar").
-   Kein Login, keine Schülerdaten – identisch zum "Als Bild"-Export. */
-const API_KEY = "AIzaSyC708jJafc7yR99Wh0OWlrxpsHUd5f5AsU";
-const CAL_ID  = "26e49874ed0d79538c4b8fa3864bd88464b19ca545850acc7c5975ee49196566@group.calendar.google.com";
+   Zeigt NUR freie/belegte Zeiträume – niemals Titel, Ort oder Beschreibung
+   (diese Felder werden gar nicht erst abgefragt). Belegte Zeiten aus ALLEN
+   konfigurierten Kalendern (z. B. "Nachhilfe" + Hauptkalender) werden
+   zusammengeführt und nur neutral als "belegt" gezeigt.
+   Zugang: Google-Calendar-API-Key (read-only) + Kalender-IDs. Beides steht
+   NICHT im Quellcode, sondern kommt aus dem Link (#k=…&c=…) bzw. wird im
+   Einrichtungs-Formular unten eingegeben und nur im Browser gespeichert. */
+const LS_KEY="verfuegbarkeit-config";
+function parseCfg(str){
+  const p=new URLSearchParams(str||"");
+  const k=(p.get("k")||"").trim(), c=(p.get("c")||"").split(",").map(x=>x.trim()).filter(Boolean);
+  return k&&c.length?{key:k,cals:c}:null;
+}
+function loadCfg(){
+  const h=parseCfg(location.hash.replace(/^#/,""));
+  if(h){ try{localStorage.setItem(LS_KEY,JSON.stringify(h));}catch{} return h; }
+  try{ const o=JSON.parse(localStorage.getItem(LS_KEY)||"null"); if(o&&o.key&&o.cals&&o.cals.length) return o; }catch{}
+  return null;
+}
+let CFG=loadCfg();
+const cfgHash=c=>"#k="+encodeURIComponent(c.key)+"&c="+c.cals.map(encodeURIComponent).join(",");
 
 const TZ_="Europe/Berlin", VIEW_START_HOUR=7, VIEW_END_HOUR=22;
 const pad=n=>String(n).padStart(2,"0");
@@ -134,23 +149,59 @@ function availSVG(week,busy){
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${PNG_W}" height="${H}" viewBox="0 0 ${PNG_W} ${H}" style="width:100%;height:auto;display:block" font-family="-apple-system, Helvetica, Arial, sans-serif"><rect width="${PNG_W}" height="${H}" fill="${C.bg}"/>${g}</svg>`;
 }
 
-async function fetchBusy(week){
-  const [y,mo,da]=week.split("-").map(Number);
-  const timeMin=bDate(y,mo,da,0,0).toISOString(), timeMax=bDate(y,mo,da+7,0,0).toISOString();
-  const q=new URLSearchParams({key:API_KEY,timeMin,timeMax,singleEvents:"true",orderBy:"startTime",
+async function fetchCal(calId,timeMin,timeMax){
+  const q=new URLSearchParams({key:CFG.key,timeMin,timeMax,singleEvents:"true",orderBy:"startTime",
     maxResults:"2500",timeZone:TZ_,fields:"items(start,end,status,transparency)"});
-  const res=await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(CAL_ID)}/events?${q}`);
-  if(!res.ok) throw new Error("HTTP "+res.status);
-  const j=await res.json();
-  const busy=[];
+  const res=await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calId)}/events?${q}`);
+  if(!res.ok) throw new Error(res.status===404||res.status===403
+    ?"Kalender nicht öffentlich freigegeben oder ID falsch (HTTP "+res.status+")":"HTTP "+res.status);
+  const j=await res.json(), out=[];
   (j.items||[]).forEach(e=>{
     if(e.status==="cancelled"||e.transparency==="transparent") return;
     if(!e.start||!e.end) return;
     const s=e.start.dateTime||e.start.date, en=e.end.dateTime||e.end.date;
     if(!s||!en) return;
-    busy.push({start:new Date(s).toISOString(),end:new Date(en).toISOString()});
+    out.push({start:new Date(s).toISOString(),end:new Date(en).toISOString()});
   });
-  return busy;
+  return out;
+}
+/* Alle Kalender abfragen; schlägt einer fehl, wird NICHT still "frei" gezeigt. */
+async function fetchBusy(week){
+  const [y,mo,da]=week.split("-").map(Number);
+  const timeMin=bDate(y,mo,da,0,0).toISOString(), timeMax=bDate(y,mo,da+7,0,0).toISOString();
+  const per=await Promise.all(CFG.cals.map((id,i)=>fetchCal(id,timeMin,timeMax)
+    .catch(err=>{ throw new Error(`Kalender ${i+1} von ${CFG.cals.length}: ${err.message}`); })));
+  return per.flat();
+}
+
+/* ---- Einrichtung (nur für die Besitzerin; nichts davon im Quellcode) ---- */
+function setupHTML(){
+  const c=CFG||{key:"",cals:[]};
+  return `<div style="padding:20px;max-width:640px;margin:0 auto;line-height:1.5">
+  <h2 style="margin-top:0">Einrichtung</h2>
+  <p style="color:var(--muted);font-size:14px">Die Zugangsdaten werden nur in diesem Browser gespeichert und stehen nicht im Quellcode.
+  Den fertigen Link (mit <code>#k=…</code>) gibst du an Schüler weiter.</p>
+  <label style="font-size:13px;font-weight:600">Google-API-Key (nur Calendar API, Lesezugriff)</label>
+  <input id="cfgKey" type="text" autocomplete="off" value="${xmlEsc(c.key)}" style="width:100%;padding:8px;margin:4px 0 12px;border:1px solid var(--line);border-radius:8px">
+  <label style="font-size:13px;font-weight:600">Kalender-IDs (eine pro Zeile): z. B. „Nachhilfe“ + Hauptkalender</label>
+  <textarea id="cfgCals" rows="3" style="width:100%;padding:8px;margin:4px 0 12px;border:1px solid var(--line);border-radius:8px">${xmlEsc(c.cals.join("\n"))}</textarea>
+  <details style="font-size:13px;color:var(--muted);margin-bottom:12px"><summary>Hauptkalender freigeben (ohne Termindetails)</summary>
+    <p>Google Kalender → Einstellungen → Kalender wählen → <b>Zugriffsberechtigungen</b> → „Für die Öffentlichkeit freigeben“ → <b>Nur Frei/Beschäftigt (Details ausblenden)</b>.
+    Die Kalender-ID steht unter „Kalender integrieren“. Für den Hauptkalender ist das die Gmail-Adresse.
+    Auch dann fragt diese Seite nur Start/Ende ab – nie Titel, Ort oder Beschreibung.</p></details>
+  <button id="cfgSave" type="button" style="border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer">Speichern &amp; Link erzeugen</button>
+  <p id="cfgOut" style="font-size:13px;word-break:break-all"></p></div>`;
+}
+function showSetup(){
+  $("card").innerHTML=setupHTML();
+  $("cfgSave").onclick=()=>{
+    const key=$("cfgKey").value.trim(), cals=$("cfgCals").value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+    if(!key||!cals.length){ $("cfgOut").textContent="Bitte API-Key und mindestens eine Kalender-ID eingeben."; return; }
+    CFG={key,cals}; try{localStorage.setItem(LS_KEY,JSON.stringify(CFG));}catch{}
+    const link=location.origin+location.pathname+cfgHash(CFG);
+    $("cfgOut").innerHTML=`Gespeichert. Link für Schüler:<br><a href="${xmlEsc(link)}">${xmlEsc(link)}</a>`;
+    history.replaceState(null,"",cfgHash(CFG));
+  };
 }
 
 function weekFromUrl(){
@@ -160,14 +211,17 @@ function weekFromUrl(){
 let week=weekFromUrl();
 
 async function render(){
-  const card=$("card"); card.innerHTML=`<p id="status">Lade …</p>`;
+  const card=$("card");
+  if(!CFG){ showSetup(); return; }
+  card.innerHTML=`<p id="status">Lade …</p>`;
   $("today").disabled=week===wkStartKey(new Date());
   const u=new URL(location.href);
   if(week===wkStartKey(new Date())) u.searchParams.delete("week"); else u.searchParams.set("week",week);
   history.replaceState(null,"",u);
   try{
     const busy=await fetchBusy(week);
-    card.innerHTML=availSVG(week,busy);
+    card.innerHTML=availSVG(week,busy)+`<p style="text-align:center;margin:8px 0;font-size:12px"><a href="#" id="cfgLink" style="color:var(--muted)">Einrichtung</a></p>`;
+    $("cfgLink").onclick=e=>{ e.preventDefault(); showSetup(); };
   }catch(err){
     card.innerHTML=`<p id="status">Verfügbarkeit konnte nicht geladen werden.<br>${xmlEsc(err.message)}</p>`;
   }
