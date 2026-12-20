@@ -444,7 +444,7 @@ function viewWidget(){
   const nxt=all.filter(x=>x.status==="geplant"&&!istVorbei(x)).sort((a,b)=>(a.datum+(a.uhrzeit||"")).localeCompare(b.datum+(b.uhrzeit||"")))[0];
   const m=heute.slice(0,7), p=all.filter(x=>x.datum.startsWith(m)), ms=yearStats(heute.slice(0,4)), mi=+heute.slice(5,7)-1, g=ms.gew[mi];
   const row=(titel,sub,x,ref)=>`<div class="row" style="justify-content:space-between"><span>${titel}<br><small>${sub}</small></span>
-    <span><b>${eur(x.preis)}</b> ${x.bezahlt?'<span class="pill ok">bezahlt</span>':bezBtn(ref)}</span></div>`;
+    <span><b>${eur(x.preis)}</b> ${x.bezahlt?'<span class="pill ok">bezahlt</span>':istPlattform(x.s)?PLATTFORM_HINWEIS:bezBtn(ref)}</span></div>`;
   return `<div class="wd">
     <div class="tile"><span class="lbl">Nächster Termin</span><br>${nxt?`<b>${nxt.datum===heute?"Heute":deDate(nxt.datum).slice(0,6)} ${esc(nxt.uhrzeit||"")}</b><br><small>${esc(dispName(nxt.s))} · ${nxt.dauer||60} min</small>`:`<small>Keine geplanten Termine</small>`}</div>
     <div class="tile"><span class="lbl">Heute</span>
@@ -769,9 +769,31 @@ const zaehlt=x=>x.status!=="abgesagt";
 const vorbei=x=>(x.datum||"")<=today();                                   // heute oder früher -> "Bezahlt?" fragen
 /* Schnell-Abfrage "Bezahlt? Ja": ref = "s|schülerId|stundeId" oder "j|jobId" */
 const bezBtn=ref=>`<button type="button" class="primary" data-qpay="${ref}" title="Als bezahlt abhaken (heute)">Bezahlt? Ja</button>`;
+/* TutorSpace/CleverCoach zahlen per Monats-Sammelrechnung: keine Einzel-Abfrage. Privat und leer: wie gehabt. */
+const PLATTFORMEN=["TutorSpace","CleverCoach"];
+const istPlattform=s=>PLATTFORMEN.includes(s&&s.vermittlung);
+const PLATTFORM_HINWEIS=`<small>über Plattform / Monatsabrechnung</small>`;
+let billMonth="", billDate="";
+/* Unbezahlte, nicht abgesagte Stunden eines Anbieters im Monat; künftige Termine bleiben offen. */
+const plattformOffen=(anbieter,m)=>students().filter(s=>s.vermittlung===anbieter)
+  .flatMap(s=>(s.sessions||[]).filter(x=>zaehlt(x)&&!x.bezahlt&&vorbei(x)&&(x.datum||"").startsWith(m)));
+function monatsAbrechnung(){
+  if(!students().some(s=>istPlattform(s)&&(s.sessions||[]).length)) return "";
+  const heute=today(), m=heute.slice(0,7);
+  const offen=[...new Set(PLATTFORMEN.flatMap(a=>plattformOffen(a,"")).map(x=>x.datum.slice(0,7)))].sort().reverse();
+  const monate=[...new Set([...offen,m])].sort().reverse();
+  if(!monate.includes(billMonth)) billMonth=offen.find(k=>k<m)||offen[0]||m;   // Rechnung kommt nach Monatsende
+  return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+    <div class="row" style="justify-content:space-between;gap:10px"><b>Monatsabrechnung</b>
+      <span class="row" style="gap:8px"><select id="billMonth" style="width:auto" aria-label="Abrechnungsmonat">${monate.map(k=>`<option value="${k}" ${k===billMonth?"selected":""}>${MONATE_LANG[+k.slice(5,7)-1]} ${k.slice(0,4)}</option>`).join("")}</select>
+      <label style="margin:0">bezahlt am</label><input type="date" id="billDate" value="${billDate||heute}" style="width:150px"></span></div>
+    <div class="list" style="margin-top:6px">${PLATTFORMEN.map(a=>{ const xs=plattformOffen(a,billMonth);
+      return `<div class="row" style="justify-content:space-between;gap:10px"><span>${a} <small>${xs.length} offene Std</small></span>
+        <span><b>${eur(summe(xs))}</b> <button type="button" class="primary" data-billpay="${a}" ${xs.length?"":"disabled"}>Als bezahlt verbuchen</button></span></div>`; }).join("")}</div></div>`;
+}
 function unpaidDue(){
   const out=[];
-  students().forEach(s=>(s.sessions||[]).filter(x=>zaehlt(x)&&!x.bezahlt&&vorbei(x)).forEach(x=>out.push({datum:x.datum,uhr:x.uhrzeit||"",titel:dispName(s),sub:`${x.dauer||60} min`,preis:+x.preis||0,ref:`s|${s.id}|${x.id}`})));
+  students().filter(s=>!istPlattform(s)).forEach(s=>(s.sessions||[]).filter(x=>zaehlt(x)&&!x.bezahlt&&vorbei(x)).forEach(x=>out.push({datum:x.datum,uhr:x.uhrzeit||"",titel:dispName(s),sub:`${x.dauer||60} min`,preis:+x.preis||0,ref:`s|${s.id}|${x.id}`})));
   jobs().filter(x=>!x.bezahlt&&vorbei(x)).forEach(x=>out.push({datum:x.datum,uhr:x.uhrzeit||"",titel:"🌸 "+jobCfg().name,sub:`${x.dauer||60} min`,preis:+x.preis||0,ref:`j|${x.id}`}));
   return out.sort((a,b)=>(b.datum+b.uhr).localeCompare(a.datum+a.uhr));
 }
@@ -817,8 +839,8 @@ function viewDashboard(){
     ${ueberfaellig.slice(0,5).map(x=>`<div class="row" style="justify-content:space-between">
       <span><b>${deDate(x.datum)}</b> ${esc(x.uhrzeit||"")} · <a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a>${unvollst(x.s)}</span>
       <span style="display:flex;align-items:center;gap:8px">
-        <label class="chk" style="margin:0"><input type="checkbox" data-quickpay="${x.s.id}|${x.id}" ${x.bezahlt?"checked":""}> bezahlt</label>
-        <input type="date" data-quickpaydate="${x.s.id}|${x.id}" value="${x.bezahltAm||today()}" style="width:140px" ${x.bezahlt?"":"disabled"}>
+        ${istPlattform(x.s)?"":`<label class="chk" style="margin:0"><input type="checkbox" data-quickpay="${x.s.id}|${x.id}" ${x.bezahlt?"checked":""}> bezahlt</label>
+        <input type="date" data-quickpaydate="${x.s.id}|${x.id}" value="${x.bezahltAm||today()}" style="width:140px" ${x.bezahlt?"":"disabled"}>`}
         <button data-donequick="${x.s.id}|${x.id}" title="Als erledigt markieren, ohne Notizen einzutragen">✓ Ohne Notizen</button>
         <button class="primary" data-nachber="${x.s.id}|${x.id}">Nachbereiten</button>
       </span></div>`).join("")}
@@ -889,6 +911,7 @@ function viewIncome(){
         <span>${deDate(x.datum)} ${esc(x.uhr)} · ${esc(x.titel)} <small>${esc(x.sub)}</small></span>
         <span><b>${eur(x.preis)}</b> ${bezBtn(x.ref)}</span></div>`).join("")}</div>
       ${u.length>8?`<small>… und ${u.length-8} weitere – oben auf „Offen“ klicken.</small>`:""}</div>`; })()}
+    ${monatsAbrechnung()}
     ${(()=>{ const jc=jobCfg(), jp=jobs().filter(filt);
       if(!jobs().length) return "";
       return `<div class="row" style="justify-content:space-between;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
@@ -1002,7 +1025,7 @@ function dayDetail(k,v){
   const row=(label,sub,x,ref)=>`<div class="row" style="justify-content:space-between;gap:12px">
     <span>${label}<br><small>${sub}${x.status==="geplant"?" · <span class='pill acc'>geplant</span>":""}</small></span>
     <span><b>${eur(x.preis)}</b> <span class="pill ${x.bezahlt?"ok":"warn"}">${x.bezahlt?"bezahlt":"noch offen"}</span>
-    ${!x.bezahlt&&vorbei({datum:k})?bezBtn(ref):""}</span></div>`;
+    ${x.bezahlt?"":istPlattform(x.s)?PLATTFORM_HINWEIS:vorbei({datum:k})?bezBtn(ref):""}</span></div>`;
   const su=summe(v.sess), ju=summe(v.job);
   return `<div class="card" id="dayDetail"><div class="row" style="justify-content:space-between">
       <h3 style="margin:0">${deDate(k)} · ${eur(su+ju)}</h3><small>${v.sess.length+v.job.length} Einträge</small></div>
@@ -1232,7 +1255,7 @@ function payModal(){
   const eintraege=[];
   students().forEach(s=>(s.sessions||[]).filter(zaehlt).forEach(x=>
     eintraege.push({id:`s|${s.id}|${x.id}`,datum:x.datum,titel:dispName(s),
-      sub:`${x.dauer||60} min${x.uhrzeit?" · "+x.uhrzeit:""}`,preis:+x.preis||0,bezahlt:!!x.bezahlt,ref:x})));
+      sub:`${x.dauer||60} min${x.uhrzeit?" · "+x.uhrzeit:""}`,preis:+x.preis||0,bezahlt:!!x.bezahlt,plattform:istPlattform(s),ref:x})));
   jobs().forEach(x=>eintraege.push({id:`j|${x.id}`,datum:x.datum,titel:"🌸 "+jobCfg().name,
     sub:`${x.dauer||60} min${x.notiz?" · "+x.notiz:""}`,preis:+x.preis||0,bezahlt:!!x.bezahlt,ref:x}));
   eintraege.sort((a,b)=>b.datum.localeCompare(a.datum));
@@ -1241,8 +1264,8 @@ function payModal(){
       style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;${e.bezahlt?"opacity:.5":""}">
       <span><b>${deDate(e.datum)}</b> · ${esc(e.titel)}<br><small>${esc(e.sub)}</small></span>
       <span>${eur(e.preis)}
-      <label class="chk" style="display:inline-flex;margin:0 0 0 8px">
-        <input type="checkbox" data-paychk="${e.id}" ${e.bezahlt?"checked":""}> bezahlt</label></span>
+      ${e.plattform&&!e.bezahlt?PLATTFORM_HINWEIS:`<label class="chk" style="display:inline-flex;margin:0 0 0 8px">
+        <input type="checkbox" data-paychk="${e.id}" ${e.bezahlt?"checked":""}> bezahlt</label>`}</span>
     </div>`;
 
   modal("Zahlungen",
@@ -1471,6 +1494,12 @@ function bind(){
     const [t,a,c]=b.dataset.qpay.split("|"); let x;
     if(t==="s"){ const st=students().find(o=>o.id===a); x=st&&(st.sessions||[]).find(o=>o.id===c); } else x=jobs().find(o=>o.id===a);
     if(!x) return; x.bezahlt=true; x.bezahltAm=today(); await save(); render(); });
+  const bm=$("billMonth"); if(bm) bm.onchange=()=>{billMonth=bm.value;render()};
+  const bd=$("billDate"); if(bd) bd.onchange=()=>{billDate=bd.value};
+  document.querySelectorAll("[data-billpay]").forEach(b=>b.onclick=async()=>{
+    const am=$("billDate").value||today();
+    plattformOffen(b.dataset.billpay,billMonth).forEach(x=>{x.bezahlt=true;x.bezahltAm=am;});
+    await save(); render(); });
   document.querySelectorAll("[data-nachber]").forEach(b=>b.onclick=()=>{
     const [sid,xid]=b.dataset.nachber.split("|");
     const st=students().find(o=>o.id===sid); if(!st) return;
