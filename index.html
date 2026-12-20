@@ -578,6 +578,41 @@ function calResolve(e){
 }
 const hasUid=e=>students().some(s=>(s.sessions||[]).some(x=>x.icsUid===e.uid));
 
+/* ---- Gelöschte/verschobene Kalender-Termine nachziehen ----
+   Die Google-Termin-Nummer steht in session.icsUid (session.gcal = Kalender, in dem sie gesehen wurde).
+   Angefasst werden NUR geplante, unbezahlte Stunden ohne Notizen. UIDs aus .ics-Dateien (mit @ oder #)
+   und manuelle Stunden ohne Nummer bleiben immer unberührt. */
+const gcalUid=u=>typeof u==="string"&&!!u&&!/[@#\s]/.test(u);
+const sessGeschuetzt=x=>x.status!=="geplant"||!!x.bezahlt||!!x.bezahltAm||!!(x.themen||[]).length
+  ||["inhalt","verstanden","offen","plan","notiz"].some(k=>String(x[k]||"").trim());
+/* Nur Analyse. items = vollständiger Abruf des Zeitraums lo..hi (Datum, inklusive). */
+function calDiff(items,cal,lo,hi){
+  const live=items.filter(e=>e.start&&!selfDeclined(e));           // abgesagt = nicht mehr da
+  const ids=new Set(live.map(e=>e.id)), ev=new Map(live.map(gcalToEv).filter(Boolean).map(e=>[e.uid,e]));
+  const match=students().some(s=>(s.sessions||[]).some(x=>ids.has(x.icsUid)));
+  // Alt-Stunden ohne Kalender-Merker nur für den ursprünglichen Kalender (Schutz beim Kalenderwechsel)
+  const known=DB.calSrc?DB.calSrc===cal:match;
+  const gone=[], moved=[];
+  students().forEach(s=>(s.sessions||[]).forEach(x=>{
+    if(!gcalUid(x.icsUid)||sessGeschuetzt(x)||!(x.datum>=lo&&x.datum<=hi)) return;
+    if(ids.has(x.icsUid)){ const e=ev.get(x.icsUid);
+      if(e&&e.uhrzeit&&(x.datum!==e.datum||(x.uhrzeit||"")!==e.uhrzeit||(e.dauer&&+x.dauer!==e.dauer))) moved.push({s,x,e}); }
+    else if(items.length&&(x.gcal?x.gcal===cal:known)) gone.push({s,x});   // leere Antwort löscht nie
+  }));
+  return {gone,moved,ids,match};
+}
+function calCleanup(d,cal){
+  const seen=calSeen(), weg=new Set(d.gone.map(o=>o.x));
+  let dirty=weg.size>0||d.moved.length>0;
+  d.gone.forEach(o=>delete seen[o.x.icsUid]);                        // in Google wiederhergestellt -> kommt zurück
+  d.moved.forEach(({x,e})=>{ x.datum=e.datum; x.uhrzeit=e.uhrzeit; if(e.dauer) x.dauer=e.dauer; seen[e.uid]=e.datum; });
+  students().forEach(s=>{
+    if(weg.size&&(s.sessions||[]).some(x=>weg.has(x))) s.sessions=s.sessions.filter(x=>!weg.has(x));
+    (s.sessions||[]).forEach(x=>{ if(d.ids.has(x.icsUid)&&x.gcal!==cal){ x.gcal=cal; dirty=true; } });
+  });
+  if(!DB.calSrc&&d.match){ DB.calSrc=cal; dirty=true; }
+  return dirty;
+}
 async function autoCalSync(force){
   if(syncRunning||!DB||!KEY||!gsaOn()||!tutorCal()) return;
   syncRunning=true;
@@ -587,13 +622,21 @@ async function autoCalSync(force){
     // Standard-Zeitspanne wie beim leeren Monatsfeld: 90 Tage zurück bis 1 Jahr voraus
     const d0=new Date(); d0.setHours(0,0,0,0);
     const von=new Date(d0.getTime()-90*864e5).toISOString(), bis=new Date(d0.getTime()+366*864e5).toISOString();
-    const items=await gcalEvents(von,bis,tutorCal());
+    const cal=tutorCal();
+    const items=await gcalEvents(von,bis,cal);            // wirft bei jedem Fehler/Teil-Abruf -> nichts wird gelöscht
     if(DB!==db) return;                                  // zwischendurch gesperrt
+    // Erst aufräumen, dann importieren (neue Serie am selben Zeitslot wird sonst verschluckt).
+    // Bei offenem Dialog nicht: die gerade bearbeitete Stunde darf nicht verschwinden.
+    let removed=0, moved=0, cleaned=false;
+    if(!$("dlg").open){
+      const diff=calDiff(items,cal,isoLocal(new Date(d0.getTime()-89*864e5)),isoLocal(new Date(d0.getTime()+365*864e5)));
+      removed=diff.gone.length; moved=diff.moved.length; cleaned=calCleanup(diff,cal);
+    }
     const evs=items.filter(e=>e.start&&!selfDeclined(e))   // "Frei"-Termine zählen im Nachhilfe-Kalender trotzdem
      
       .map(gcalToEv).filter(Boolean).sort((a,b)=>a.ts-b.ts);
     const ign=(DB.calIgnore||[]).map(x=>x.toLowerCase()), g={}, amb=new Set(), seen=calSeen();
-    let added=0, dirty=false, created=0; const newNames=[];
+    let added=0, dirty=cleaned, created=0; const newNames=[];
     evs.forEach(e=>{
       if(e.uhrzeit==="") return;                         // ganztägig = kein Unterricht
       if(seen[e.uid]) return;                            // schon einmal übernommen (ggf. bewusst gelöscht)
@@ -608,7 +651,7 @@ async function autoCalSync(force){
       const s=students().find(x=>x.id===m);
       if(!s) return;
       if(!hasUid(e)&&!hasSession(s,e)){
-        (s.sessions ||= []).push({id:uid(),icsUid:e.uid,datum:e.datum,uhrzeit:e.uhrzeit,
+        (s.sessions ||= []).push({id:uid(),icsUid:e.uid,gcal:cal,datum:e.datum,uhrzeit:e.uhrzeit,
           dauer:e.dauer||s.dauer||60,status:"geplant",preis:s.satz||15,bezahlt:false});
         added++;
       }
@@ -620,7 +663,7 @@ async function autoCalSync(force){
     const oldKeys=Object.keys(calUnk.groups).sort().join("|")+"#"+[...calUnk.amb].sort().join("|");
     calUnk.groups=g; calUnk.amb=[...amb];
     changed=added>0||created>0||oldKeys!==Object.keys(g).sort().join("|")+"#"+[...amb].sort().join("|")||!!calUnk.err;
-    calUnk.err=""; calUnk.ts=Date.now(); calUnk.added=added; calUnk.created=created; calUnk.newNames=newNames;
+    calUnk.err=""; calUnk.ts=Date.now(); calUnk.added=added; calUnk.removed=removed; calUnk.moved=moved; calUnk.created=created; calUnk.newNames=newNames;
     const n=new Date(); calUnk.last=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
     if(dirty||added){ try{ await save(); }catch(e){ throw new Error("Speichern fehlgeschlagen: "+e.message); } }
   }catch(err){
@@ -628,7 +671,8 @@ async function autoCalSync(force){
     changed=calUnk.err!==err.message; calUnk.err=err.message;
   }finally{ calUnk.busy=false; syncRunning=false; }
   if(!DB) return;
-  if(changed&&!$("dlg").open&&(sel===null||sel===STUD)) render(); else setCalStat();
+  const weg=!calUnk.err&&(calUnk.removed||calUnk.moved)&&sel!==AVAIL&&sel!==TAX;
+  if((changed&&(sel===null||sel===STUD)||weg)&&!$("dlg").open) render(); else setCalStat();
 }
 function startCalSync(){
   clearInterval(calTimer);
@@ -644,7 +688,7 @@ function calStatHTML(){
   if(calUnk.busy&&!calUnk.last) return "📅 Kalender wird abgerufen …";
   if(calUnk.err) return `<span style="color:var(--bad)">📅 Kalender-Abruf fehlgeschlagen: ${esc(calUnk.err)}</span>`;
   if(!calUnk.last) return "";
-  return `📅 Kalender synchronisiert · ${calUnk.last}${calUnk.busy?" (aktualisiert …)":""}${calUnk.added?` · ${calUnk.added} neue Stunde(n)`:""}${calUnk.created?` · ${calUnk.created} neue(r) Schüler angelegt: ${esc((calUnk.newNames||[]).join(", "))} (⚠️ = Daten ergänzen)`:""}`;
+  return `📅 Kalender synchronisiert · ${calUnk.last}${calUnk.busy?" (aktualisiert …)":""}${calUnk.added?` · ${calUnk.added} neue Stunde(n)`:""}${calUnk.removed?` · ${calUnk.removed} gelöschte entfernt`:""}${calUnk.moved?` · ${calUnk.moved} verschoben`:""}${calUnk.created?` · ${calUnk.created} neue(r) Schüler angelegt: ${esc((calUnk.newNames||[]).join(", "))} (⚠️ = Daten ergänzen)`:""}`;
 }
 function setCalStat(){ ["calStat","calStat2"].forEach(i=>{ const el=$(i); if(el) el.innerHTML=calStatHTML()||"Kalender wird abgerufen …"; }); }
 const calWaiting=()=>Object.keys(calUnk.groups).length;
@@ -1775,9 +1819,10 @@ async function calReconcile(von){
   const [Yf,Mf,Df]=von.split("-").map(Number), to=isoLocal(new Date(Date.now()+365*864e5)), [Yt,Mt,Dt]=to.split("-").map(Number);
   const items=await gcalEvents(bDate(Yf,Mf,Df,0,0).toISOString(),bDate(Yt,Mt,Dt+1,0,0).toISOString(),cal);
   if(DB!==db) return null;
+  const diff=calDiff(items,cal,von,to);
   const evs=items.filter(e=>e.start&&!selfDeclined(e)).map(gcalToEv).filter(Boolean).sort((a,b)=>a.ts-b.ts);
   const ign=(DB.calIgnore||[]).map(x=>x.toLowerCase()), seen=calSeen();
-  const R={von,to,total:evs.length,skip:0,present:0,done:0,paid:0,known:[],fresh:[],ignored:[],unclear:[],knownN:new Set(),freshN:new Set()};
+  const R={von,to,cal,diff,total:evs.length,skip:0,present:0,done:0,paid:0,known:[],fresh:[],ignored:[],unclear:[],knownN:new Set(),freshN:new Set()};
   evs.forEach(e=>{
     if(e.uhrzeit===""){ R.skip++; return; }
     const {k,m}=calResolve(e);
@@ -1804,13 +1849,24 @@ async function calReconApply(R,withIgn){
     else{ const r=autoStudent(k,m==="?"?studentCands(k).ids:[],e); if(r) st=r.s; }
     if(!st) return;
     if(hasUid(e)||hasSession(st,e)||findSess(e,st)){ markSeen(e); return; }   // schon da: nie doppelt/überschreiben
-    (st.sessions ||= []).push({id:uid(),icsUid:e.uid,datum:e.datum,uhrzeit:e.uhrzeit,
+    (st.sessions ||= []).push({id:uid(),icsUid:e.uid,gcal:R.cal,datum:e.datum,uhrzeit:e.uhrzeit,
       dauer:e.dauer||st.dauer||60,status:"geplant",preis:st.satz||15,bezahlt:false});
     markSeen(e); added++;
   });
   newS=students().length-before;
   if(DB===db) await save();
   return {added,newS};
+}
+/* Geplante, unbezahlte Kalender-Stunden, die in Google gelöscht bzw. verschoben wurden. */
+function orphanHTML(d){
+  const n=d.gone.length, v=d.moved.length;
+  if(!n&&!v) return `<p><small>Keine verwaisten oder verschobenen geplanten Stunden.</small></p>`;
+  const line=(o,t)=>`<div><small>${deDate(o.x.datum)} ${esc(o.x.uhrzeit||"")} · ${esc(dispName(o.s))} – ${t}</small></div>`;
+  return `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:8px">
+    <b>Nicht mehr aktuell</b> <small>(nur geplant, unbezahlt, ohne Notizen)</small>
+    <div style="max-height:180px;overflow:auto">${d.gone.map(o=>line(o,"in Google gelöscht/abgesagt")).join("")}
+    ${d.moved.map(o=>line(o,`verschoben auf ${deDate(o.e.datum)} ${esc(o.e.uhrzeit)}`)).join("")}</div>
+    <button type="button" id="reconClean" style="margin-top:8px">Aufräumen: ${n} entfernen, ${v} aktualisieren</button></div>`;
 }
 function reconHTML(R,msg){
   const miss=R.known.length+R.fresh.length, names=s=>[...s].slice(0,8).map(esc).join(", ")+(s.size>8?" …":"");
@@ -1823,7 +1879,8 @@ function reconHTML(R,msg){
    <tr><td>früher ignoriert / gelöscht</td><td><b>${R.ignored.length}</b></td></tr>
    <tr><td>nicht zuordenbar (nicht importiert)</td><td>${R.unclear.length}</td></tr></table>
   ${R.ignored.length?`<label class="chk"><input type="checkbox" id="reconIgn"> auch die ${R.ignored.length} früher ignorierten/gelöschten Termine übernehmen</label>`:""}
-  <div class="row" style="margin-top:8px"><button type="button" class="primary" id="reconGo" ${miss||R.ignored.length?"":"disabled"}>Fehlende jetzt übernehmen</button></div>`;
+  <div class="row" style="margin-top:8px"><button type="button" class="primary" id="reconGo" ${miss||R.ignored.length?"":"disabled"}>Fehlende jetzt übernehmen</button></div>
+  ${orphanHTML(R.diff)}`;
 }
 async function reconRun(msg){
   const out=$("reconOut"), von=$("dlgForm").querySelector("[name=reconVon]").value;
@@ -1832,6 +1889,16 @@ async function reconRun(msg){
   try{ reconR=await calReconcile(von); }catch(err){ out.innerHTML=`<span style="color:var(--bad)">Abruf fehlgeschlagen: ${esc(err.message)}</span>`; return; }
   if(!reconR) return;
   out.innerHTML=reconHTML(reconR,msg);
+  if($("reconClean")) $("reconClean").onclick=async()=>{
+    const {gone,moved}=reconR.diff;
+    if(!confirm(`${gone.length} Stunde(n) entfernen und ${moved.length} aktualisieren?`)) return;
+    $("reconClean").disabled=true;
+    let R; try{ R=await calReconcile(von); }catch(err){ out.innerHTML=`<span style="color:var(--bad)">Abruf fehlgeschlagen, nichts geändert: ${esc(err.message)}</span>`; return; }
+    if(!R) return;
+    const n=R.diff.gone.length, v=R.diff.moved.length;                 // frisch geprüft, direkt vor dem Ändern
+    calCleanup(R.diff,R.cal); await save(); render();
+    await reconRun(`✓ ${n} entfernt · ${v} aktualisiert`);
+  };
   $("reconGo").onclick=async()=>{
     const R=reconR, withIgn=!!($("reconIgn")&&$("reconIgn").checked);
     $("reconGo").disabled=true; out.insertAdjacentHTML("afterbegin","<p>Wird übernommen …</p>");
@@ -1968,6 +2035,7 @@ async function gcalEvents(timeMin,timeMax,calId){
     for(const e of (j.items||[])) if(e.status!=="cancelled") out.push(e);
     pageToken=j.nextPageToken||""; if(!pageToken) break;
   }
+  if(pageToken) throw new Error("Kalender-Abruf unvollständig (zu viele Seiten).");   // nie mit Teil-Daten aufräumen
   return out;
 }
 
