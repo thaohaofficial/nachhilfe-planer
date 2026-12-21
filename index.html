@@ -92,6 +92,20 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .chk input{width:auto}
 .muted-line{white-space:pre-wrap}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
+/* Noch nicht nachbereitet: kompakte, einzeilige Zeilen */
+.nbrow{justify-content:space-between;flex-wrap:nowrap;gap:14px;padding:5px 0}
+.nbname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nbact{display:flex;align-items:center;gap:10px;flex:0 0 auto;white-space:nowrap}
+.nbact button,.nbact label{white-space:nowrap}
+.nbact button.nbfail{padding:7px 10px;min-width:48px;text-align:center}
+.nbact input[type=date]{width:140px}
+/* Ausgaben-Helfer */
+.tabsrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tabsrow .tabs{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.chips button{border-radius:16px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.exphelp{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:10px 0 2px}
+.kpi4 .tilebtn{align-self:flex-start;margin-top:6px;padding:4px 10px;font-size:13px}
 /* Ausgaben / Auswertung */
 .chart{width:100%;height:auto;display:block}
 .chart .bar{filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
@@ -837,7 +851,7 @@ function viewDashboard(){
   <div class="kpi4">
     <div><span class="lbl">Nächster Termin</span><b>${nxtTxt}</b><small>${nxt?esc(dispName(nxt.s)):"Keine geplanten Termine"} · heute ${todayN} Stunde${todayN===1?"":"n"}</small></div>
     <div id="kpiEarn" title="Zu den Einnahmen"><span class="lbl">Verdient im Monat</span><b>${eur(summe(p))}</b><small>bezahlt ${eur(summe(p.filter(x=>x.bezahlt)))} · <span style="color:var(--bad)">offen ${eur(summe(p.filter(x=>!x.bezahlt)))}</span></small></div>
-    <div id="kpiProfit" title="Zur Ausgaben-Auswertung"><span class="lbl">Gewinn im Monat</span><b style="color:${gewM<0?"var(--bad)":"var(--ok)"}">${eur(gewM)}</b><small>Ausgaben ${eur(ms.exp[mi])}</small></div>
+    <div id="kpiProfit" title="Zur Ausgaben-Auswertung"><span class="lbl">Gewinn im Monat</span><b style="color:${gewM<0?"var(--bad)":"var(--ok)"}">${eur(gewM)}</b><small>Ausgaben ${eur(ms.exp[mi])}</small><button class="tilebtn" data-newexp>+ Ausgabe eintragen</button></div>
     <div id="kpiAction" title="${fehlend?"Zu den Schülern":"Nachbereiten"}"><span class="lbl">Handlungsbedarf</span><b style="color:${aufg?"var(--warn)":"var(--ok)"}">${aufg?aufg:"✓"}</b>
       <small>${ueberfaellig.length} nachzubereiten · ${fehlend} Schüler ⚠️</small></div>
   </div>
@@ -846,13 +860,12 @@ function viewDashboard(){
     <small>Diese Termine sind vorbei, stehen aber noch auf <b>geplant</b>. Eintragen, was gemacht wurde –
     danach verschwinden sie hier und zählen in Stunden und Umsatz.</small>
     <div class="list" style="margin-top:8px">
-    ${ueberfaellig.slice(0,5).map(x=>`<div class="row" style="justify-content:space-between">
-      <span><b>${deDate(x.datum)}</b> ${esc(x.uhrzeit||"")} · <a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a>${unvollst(x.s)}</span>
-      <span style="display:flex;align-items:center;gap:8px">
+    ${ueberfaellig.slice(0,5).map(x=>`<div class="row nbrow">
+      <span class="nbname"><b>${deDate(x.datum)}</b> ${esc(x.uhrzeit||"")} · <a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a>${unvollst(x.s)}</span>
+      <span class="nbact">
         ${istPlattform(x.s)?"":`<label class="chk" style="margin:0"><input type="checkbox" data-quickpay="${x.s.id}|${x.id}" ${x.bezahlt?"checked":""}> bezahlt</label>
         <input type="date" data-quickpaydate="${x.s.id}|${x.id}" value="${x.bezahltAm||today()}" style="width:140px" ${x.bezahlt?"":"disabled"}>`}
-        <button data-donequick="${x.s.id}|${x.id}" title="Als erledigt markieren, ohne Notizen einzutragen">✓ Ohne Notizen</button>
-        <button data-nichtda="${x.s.id}|${x.id}" title="Schüler nicht erschienen: halbes Honorar berechnen">Nicht da (50 %)</button>
+        <button class="nbfail" data-nichtda="${x.s.id}|${x.id}" title="Schüler nicht da – 50 % Honorar">50 %</button>
         <button class="primary" data-nachber="${x.s.id}|${x.id}">Nachbereiten</button>
       </span></div>`).join("")}
     ${ueberfaellig.length>5?`<div><small>… und ${ueberfaellig.length-5} weitere</small></div>`:""}
@@ -876,9 +889,10 @@ function viewDashboard(){
 
 let earnView="einnahmen", earnYear=today().slice(0,4);
 function earnTabs(){
-  return `<div class="tabs"><button data-etab="einnahmen" class="${earnView==="einnahmen"?"active":""}">💶 Einnahmen</button>
-    <button data-etab="tag" class="${earnView==="tag"?"active":""}">📅 Tageseinnahmen</button>
-    <button data-etab="ausgaben" class="${earnView==="ausgaben"?"active":""}">🧾 Ausgaben &amp; Auswertung</button></div>`;
+  return `<div class="tabsrow"><div class="tabs"><button data-etab="einnahmen" class="${earnView==="einnahmen"?"active":""}">💶 Einnahmen</button>
+    <button data-etab="ausgaben" class="${earnView==="ausgaben"?"active":""}" title="Ausgaben eintragen und Jahresauswertung">🧾 Ausgaben</button>
+    <button data-etab="tag" class="${earnView==="tag"?"active":""}">📅 Tageseinnahmen</button></div>
+    <button class="primary" data-newexp>+ Ausgabe eintragen</button></div>`;
 }
 function viewEarnings(){
   return earnTabs()+(earnView==="ausgaben"?viewExpenses():earnView==="tag"?viewDaily():viewIncome());
@@ -1081,6 +1095,7 @@ function viewTax(){
     <div class="row" style="justify-content:space-between">
       <h2 style="margin:0">🧾 Steuern ${y}</h2>
       <div class="row"><select id="yearSel" style="width:auto">${[...ys].sort().reverse().map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select>
+        <button data-newexp>+ Ausgabe eintragen</button>
         <button class="primary" id="taxExport">Steuer-Export (CSV)</button></div>
     </div>
     <div class="kpi" style="margin-top:12px">
@@ -1112,7 +1127,17 @@ function viewTax(){
 }
 
 /* ---------- Ausgaben, Jahresauswertung, Steuer-Export ---------- */
-const EXP_CATS=["Material","Software & Tools","KI-Dienste","Sonstiges"];
+const EXP_CATS=["Material","Software & Tools","KI-Dienste","Technik & Arbeitsmittel","Internet & Telefon (anteilig)","Fortbildung & Bücher","Homeoffice-Pauschale","Sonstiges"];
+/* Schnell-Vorlagen "Was darf ich absetzen?" – Orientierung für Deutschland */
+const EXP_HELP=[
+  {l:"Homeoffice-Pauschale",k:"Homeoffice-Pauschale",t:"Homeoffice-Pauschale: __ Tage × 6 €",h:"6 € pro Tag im Homeoffice, höchstens 1.260 € im Jahr (210 Tage)."},
+  {l:"Arbeitsmittel bis 800 €",k:"Technik & Arbeitsmittel",t:"Arbeitsmittel (z. B. Laptop, Tablet, Drucker)",h:"Geringwertige Wirtschaftsgüter bis 800 € netto können im Kaufjahr sofort voll abgesetzt werden."},
+  {l:"Claude-Abo",k:"KI-Dienste",t:"Claude Abo",h:"KI-Abos, die du für den Unterricht nutzt, sind Betriebsausgaben (bei gemischter Nutzung anteilig)."},
+  {l:"Miro / Software",k:"Software & Tools",t:"Miro Abo",h:"Software und Online-Tools für den Unterricht (z. B. Miro, Zoom, Office)."},
+  {l:"Internet 20 %",k:"Internet & Telefon (anteilig)",t:"Internet anteilig 20 % von __ €",h:"Beruflicher Anteil von Internet/Handy, oft pauschal ca. 20 % (max. ca. 20 €/Monat ohne Einzelnachweis). Betrag = bereits anteilig."},
+  {l:"Schulbücher / Material",k:"Material",t:"Schulbücher / Lernmaterial / Kopien",h:"Schulbücher, Arbeitshefte, Kopien, Papier, Druckkosten."},
+  {l:"Fortbildung",k:"Fortbildung & Bücher",t:"Fortbildung / Fachbuch",h:"Kurse, Seminare und Fachliteratur, die mit deiner Lehrtätigkeit zusammenhängen."}
+];
 const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 function expenses(){ return Array.isArray(DB.expenses)?DB.expenses:(DB.expenses=[]); }
 const num=v=>{ const n=parseFloat(String(v??"").replace(",",".")); return isFinite(n)?n:0; };
@@ -1194,7 +1219,7 @@ function viewExpenses(){
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">Ausgaben ${y}</h3>
-      <button class="primary" id="newExp">+ Ausgabe</button></div>
+      <button class="primary" data-newexp>+ Ausgabe eintragen</button></div>
     <div class="row" style="margin-top:6px">${EXP_CATS.map(c=>`<span class="pill">${esc(c)}: <b>${eur(st.cat[c])}</b></span>`).join("")}</div>
     ${Object.entries(mon).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,xs])=>`
       <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:8px">
@@ -1216,10 +1241,20 @@ function expModal(x){
     `<div class="grid2"><div>${fld("Datum","datum",v.datum,"date","required")}</div>
      <div>${fld("Betrag €","betrag",v.betrag,"number",'step="0.01" min="0" required')}</div></div>
      ${sel_("Kategorie","kategorie",v.kategorie,EXP_CATS.map(c=>[c,esc(c)]))}
-     ${fld("Beschreibung","beschreibung",v.beschreibung,"text",'placeholder="z. B. Claude Abo, Miro, Kopien"')}`,
+     ${fld("Beschreibung","beschreibung",v.beschreibung,"text",'placeholder="z. B. Claude Abo, Miro, Kopien"')}
+     <div class="exphelp"><b>Was darf ich absetzen?</b> <small>Klick übernimmt Kategorie und Text:</small>
+       <div class="chips">${EXP_HELP.map((c,i)=>`<button type="button" data-expchip="${i}">${esc(c.l)}</button>`).join("")}</div>
+       <small id="expHint">Tipp: Beleg aufbewahren. Orientierung für Deutschland, ersetzt keine Steuerberatung.</small></div>`,
     d=>{ if(!d.datum||!(num(d.betrag)>0)) return false;
       const o={datum:d.datum,kategorie:d.kategorie,beschreibung:d.beschreibung.trim(),betrag:r2(num(d.betrag))};
       if(n){ expenses().push({id:uid(),...o}); earnYear=o.datum.slice(0,4); } else Object.assign(x,o); });
+  const f=$("dlgForm");
+  f.querySelectorAll("[data-expchip]").forEach(b=>b.onclick=()=>{
+    const c=EXP_HELP[+b.dataset.expchip];
+    f.elements.kategorie.value=c.k; f.elements.beschreibung.value=c.t;
+    $("expHint").innerHTML="<b>"+esc(c.l)+":</b> "+esc(c.h)+" <i>Orientierung für Deutschland, ersetzt keine Steuerberatung.</i>";
+    f.elements.betrag.focus(); });
+  if(n) f.elements.betrag.focus();
 }
 /* Datum +1 Monat (Tag wird auf Monatsende gekürzt, z. B. 31.01. → 28.02.) */
 function plusMonth(d){
@@ -1523,12 +1558,6 @@ function bind(){
     const x=(st.sessions||[]).find(o=>o.id===xid); if(!x) return;
     setzeStatus(x,NA); await save(); render();
   });
-  document.querySelectorAll("[data-donequick]").forEach(b=>b.onclick=async()=>{
-    const [sid,xid]=b.dataset.donequick.split("|");
-    const st=students().find(o=>o.id===sid); if(!st) return;
-    const x=(st.sessions||[]).find(o=>o.id===xid); if(!x) return;
-    setzeStatus(x,"erledigt"); await save(); render();
-  });
   document.querySelectorAll("[data-quickpay]").forEach(c=>c.onchange=async()=>{
     const [sid,xid]=c.dataset.quickpay.split("|");
     const st=students().find(o=>o.id===sid); if(!st) return;
@@ -1567,7 +1596,9 @@ function bind(){
   document.querySelectorAll("[data-tax]").forEach(e=>e.onchange=async()=>{
     ((DB.taxYears ||= {})[earnYear] ||= {})[e.dataset.tax]=e.dataset.tax==="kist"?e.value:r2(num(e.value));
     await save(); render(); });
-  on("newExp",()=>expModal(null));
+  document.querySelectorAll("[data-newexp]").forEach(b=>b.onclick=e=>{ e.stopPropagation();
+    if(sel!==EARN||earnView!=="ausgaben"){ sel=EARN; earnView="ausgaben"; render(); }
+    expModal(null); });
   document.querySelectorAll("[data-expedit]").forEach(b=>b.onclick=()=>expModal(expenses().find(x=>x.id===b.dataset.expedit)));
   document.querySelectorAll("[data-expdel]").forEach(b=>b.onclick=async()=>{
     if(confirm("Ausgabe löschen?")){DB.expenses=expenses().filter(x=>x.id!==b.dataset.expdel);await save();render()}});
