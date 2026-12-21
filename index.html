@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutoring-Dashboard</title>
 <!-- Favicon inline, damit es auch beim Öffnen als Datei (file://) erscheint -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20width=%2264%22%20height=%2264%22>%20<defs>%20<linearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22>%20<stop%20offset=%220%22%20stop-color=%22%235b8cff%22/>%20<stop%20offset=%221%22%20stop-color=%22%232f5fe0%22/>%20</linearGradient>%20</defs>%20<rect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22url%28%23g%29%22/>%20<path%20d=%22M32%2014%2059%2026%2032%2038%205%2026z%22%20fill=%22%23fff%22/>%20<path%20d=%22M17%2031.5V42c0%204.1%206.7%207.4%2015%207.4s15-3.3%2015-7.4V31.5L32%2040z%22%20fill=%22%23fff%22%20opacity=%22.72%22/>%20<path%20d=%22M55.5%2028v12%22%20stroke=%22%23fff%22%20stroke-width=%222.8%22%20stroke-linecap=%22round%22/>%20<circle%20cx=%2255.5%22%20cy=%2244.5%22%20r=%223.4%22%20fill=%22%23fff%22/>%20</svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20width=%2264%22%20height=%2264%22>%20<defs>%20<linearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22>%20<stop%20offset=%220%22%20stop-color=%22%2314b8a6%22/>%20<stop%20offset=%221%22%20stop-color=%22%230f766e%22/>%20</linearGradient>%20</defs>%20<rect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22url%28%23g%29%22/>%20<path%20d=%22M32%2014%2059%2026%2032%2038%205%2026z%22%20fill=%22%23fff%22/>%20<path%20d=%22M17%2031.5V42c0%204.1%206.7%207.4%2015%207.4s15-3.3%2015-7.4V31.5L32%2040z%22%20fill=%22%23fff%22%20opacity=%22.72%22/>%20<path%20d=%22M55.5%2028v12%22%20stroke=%22%23fff%22%20stroke-width=%222.8%22%20stroke-linecap=%22round%22/>%20<circle%20cx=%2255.5%22%20cy=%2244.5%22%20r=%223.4%22%20fill=%22%23fff%22/>%20</svg>">
 <link rel="apple-touch-icon" href="icon.png">
 <!-- Web-App (Safari: Teilen > Zum Dock hinzufügen; Chrome/Edge: Installieren) -->
 <meta name="application-name" content="Tutoring-Dashboard">
@@ -13,24 +13,30 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#3b6ef5">
+<meta name="theme-color" content="#0b0f14">
 <meta name="color-scheme" content="light dark">
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tutoring-Dashboard%22%2C%22short_name%22%3A%22Nachhilfe%22%2C%22start_url%22%3A%22.%2Findex.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2312151a%22%2C%22theme_color%22%3A%22%233b6ef5%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22icon.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%252064%252064%2522%2520width%3D%252264%2522%2520height%3D%252264%2522%3E%2520%3Cdefs%3E%2520%3ClinearGradient%2520id%3D%2522g%2522%2520x1%3D%25220%2522%2520y1%3D%25220%2522%2520x2%3D%25220%2522%2520y2%3D%25221%2522%3E%2520%3Cstop%2520offset%3D%25220%2522%2520stop-color%3D%2522%25235b8cff%2522%2F%3E%2520%3Cstop%2520offset%3D%25221%2522%2520stop-color%3D%2522%25232f5fe0%2522%2F%3E%2520%3C%2FlinearGradient%3E%2520%3C%2Fdefs%3E%2520%3Crect%2520width%3D%252264%2522%2520height%3D%252264%2522%2520rx%3D%252215%2522%2520fill%3D%2522url%2528%2523g%2529%2522%2F%3E%2520%3Cpath%2520d%3D%2522M32%252014%252059%252026%252032%252038%25205%252026z%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3Cpath%2520d%3D%2522M17%252031.5V42c0%25204.1%25206.7%25207.4%252015%25207.4s15-3.3%252015-7.4V31.5L32%252040z%2522%2520fill%3D%2522%2523fff%2522%2520opacity%3D%2522.72%2522%2F%3E%2520%3Cpath%2520d%3D%2522M55.5%252028v12%2522%2520stroke%3D%2522%2523fff%2522%2520stroke-width%3D%25222.8%2522%2520stroke-linecap%3D%2522round%2522%2F%3E%2520%3Ccircle%2520cx%3D%252255.5%2522%2520cy%3D%252244.5%2522%2520r%3D%25223.4%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tutoring-Dashboard%22%2C%22short_name%22%3A%22Nachhilfe%22%2C%22start_url%22%3A%22.%2Findex.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f14%22%2C%22theme_color%22%3A%22%230b0f14%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22icon.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%252064%252064%2522%2520width%3D%252264%2522%2520height%3D%252264%2522%3E%2520%3Cdefs%3E%2520%3ClinearGradient%2520id%3D%2522g%2522%2520x1%3D%25220%2522%2520y1%3D%25220%2522%2520x2%3D%25220%2522%2520y2%3D%25221%2522%3E%2520%3Cstop%2520offset%3D%25220%2522%2520stop-color%3D%2522%252314b8a6%2522%2F%3E%2520%3Cstop%2520offset%3D%25221%2522%2520stop-color%3D%2522%25230f766e%2522%2F%3E%2520%3C%2FlinearGradient%3E%2520%3C%2Fdefs%3E%2520%3Crect%2520width%3D%252264%2522%2520height%3D%252264%2522%2520rx%3D%252215%2522%2520fill%3D%2522url%2528%2523g%2529%2522%2F%3E%2520%3Cpath%2520d%3D%2522M32%252014%252059%252026%252032%252038%25205%252026z%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3Cpath%2520d%3D%2522M17%252031.5V42c0%25204.1%25206.7%25207.4%252015%25207.4s15-3.3%252015-7.4V31.5L32%252040z%2522%2520fill%3D%2522%2523fff%2522%2520opacity%3D%2522.72%2522%2F%3E%2520%3Cpath%2520d%3D%2522M55.5%252028v12%2522%2520stroke%3D%2522%2523fff%2522%2520stroke-width%3D%25222.8%2522%2520stroke-linecap%3D%2522round%2522%2F%3E%2520%3Ccircle%2520cx%3D%252255.5%2522%2520cy%3D%252244.5%2522%2520r%3D%25223.4%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
 <style>
 :root{
-  --bg:#f6f7f9; --panel:#ffffff; --panel2:#f0f2f5; --text:#14181f; --muted:#6b7480;
-  --line:#dfe3e8; --accent:#3b6ef5; --accent-t:#fff;
-  --ok:#1f9d55; --warn:#d99100; --bad:#d9453d;
+  /* Tiefes Graphit + Petrol/Smaragd. --accent = Flaechen (Buttons, aktiver Reiter), --acc = Linien/Text/Diagramme */
+  --bg:#0b0f14; --panel:#101620; --panel2:#151c27; --text:#e6edf3; --muted:#8b98a8;
+  --line:#1f2937; --accent:#0f766e; --acc:#14b8a6; --accent-t:#fff;
+  --ok:#3fbf7f; --warn:#e3b341; --bad:#f0706a;
   --r:12px;
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#12151a; --panel:#1a1f27; --panel2:#222833; --text:#e8ecf2; --muted:#96a0ae;
-        --line:#2c333f; --accent:#5b8cff; --ok:#35c07a; --warn:#e0a731; --bad:#ef5f57;}
+@media (prefers-color-scheme:light){
+  :root{--bg:#f4f7f7; --panel:#ffffff; --panel2:#eef3f3; --text:#0f1720; --muted:#5b6770;
+        --line:#d9e2e2; --accent:#0f766e; --acc:#0f766e; --ok:#17803f; --warn:#b57a00; --bad:#c93a33;}
 }
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;flex:none;margin-right:.4em}
+summary>.ic,#pwShow>.ic,#widgetLock>.ic,button.ghost>.ic,.pill>.ic{margin-right:0}
+.pill>.ic{width:1em;height:1em;vertical-align:-.15em}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 12px}
-button:hover{border-color:var(--accent)}
+button:hover{border-color:var(--acc)}
 button.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
 button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
 button.danger{color:var(--bad)}
@@ -39,7 +45,7 @@ textarea{min-height:70px;resize:vertical}
 label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
 h1,h2,h3{margin:0 0 8px}
 h2{font-size:19px}h3{font-size:15px}
-a{color:var(--accent)}
+a{color:var(--acc)}
 .hidden{display:none!important}
 
 /* Lock screen */
@@ -56,22 +62,23 @@ main{display:block;max-width:1200px;margin:0 auto;padding:16px}
 .nav{display:flex;gap:4px;flex-wrap:wrap}
 .nav button{border:none;background:transparent;border-radius:20px;padding:7px 14px;font-weight:550;color:var(--muted)}
 .nav button:hover{background:var(--panel2);color:var(--text)}
-.nav button.active{background:var(--accent);color:#fff}
+.nav button.active{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .scard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
-.scard:hover{border-color:var(--accent)}
+.scard:hover{border-color:var(--acc)}
 .scard .hrs{font-size:22px;font-weight:650}
 .scard.inactive{opacity:.55}
 main>#content{min-width:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.card h2 .ic,.card h3 .ic{color:var(--acc)}
 aside .item{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
 aside .item:hover{background:var(--panel2)}
 aside .item.active{background:var(--accent);color:#fff}
-aside .item.active small{color:#dce6ff}
+aside .item.active small{color:#d5f5f0}
 small{color:var(--muted)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{border-radius:20px;padding:6px 14px}
-.tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs button.active{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:600px){.grid2{grid-template-columns:1fr}}
@@ -79,14 +86,14 @@ small{color:var(--muted)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);border-color:transparent}
 .pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);border-color:transparent}
 .pill.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);border-color:transparent}
-.pill.acc{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);border-color:transparent}
+.pill.acc{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);border-color:transparent}
 .list>div{border-top:1px solid var(--line);padding:11px 0}
 .list>div:first-child{border-top:none}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .kpi div{background:var(--panel2);border-radius:10px;padding:12px}
 .kpi b{display:block;font-size:22px}
 dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--text);width:min(620px,94vw);padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
 .dlg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .chk{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text);text-transform:none;letter-spacing:0;margin:4px 0}
 .chk input{width:auto}
@@ -121,15 +128,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ecal .wd{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
 .ecal .day{min-height:74px;padding:4px 5px;text-align:left;border-radius:8px;background:var(--panel2);border:1px solid var(--line);display:flex;flex-direction:column;gap:1px;font-size:11px;cursor:pointer;overflow:hidden}
 .ecal .day.empty{background:transparent;border-color:transparent;cursor:default}
-.ecal .day.today{outline:2px solid var(--accent)}
-.ecal .day.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ecal .day.today{outline:2px solid var(--acc)}
+.ecal .day.sel{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
 .ecal .day.open{border-left:4px solid var(--bad)}
 .ecal .day.paid{border-left:4px solid var(--ok)}
 .ecal .day .dn{font-size:12px;color:var(--muted)}
 .ecal .day .tot{font-size:13px;font-weight:700}
 .ecal .day i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
 @media(max-width:640px){.ecal{gap:2px}.ecal .day{min-height:58px;padding:3px}.ecal .day .sub{display:none}.ecal .wsum .sub{display:block}}
-/* ruhigere Kopfzeile + ⚙️-Menü */
+/* ruhigere Kopfzeile + Menue */
 header{gap:6px;padding:8px 18px;border-bottom-color:transparent;box-shadow:0 1px 0 var(--line)}
 header .brand{margin-right:14px}
 .nav{gap:2px}
@@ -140,14 +147,14 @@ details.menu{position:relative}
 details.menu>summary{list-style:none;cursor:pointer;padding:6px 10px;border-radius:8px;color:var(--muted);user-select:none}
 details.menu>summary::-webkit-details-marker{display:none}
 details.menu>summary:hover,details.menu[open]>summary{background:var(--panel2);color:var(--text)}
-.menubox{position:absolute;right:0;top:calc(100% + 6px);min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:20}
+.menubox{position:absolute;right:0;top:calc(100% + 6px);min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:20}
 .menubox button,.menubox a{border:none;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font:inherit;cursor:pointer}
 .menubox button:hover,.menubox a:hover{background:var(--panel2)}
 .menubox button.primary{background:var(--accent);color:#fff}
 /* ruhige Übersicht */
 .kpi4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px}
 .kpi4>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.kpi4>div[id]{cursor:pointer}.kpi4>div[id]:hover{border-color:var(--accent)}
+.kpi4>div[id]{cursor:pointer}.kpi4>div[id]:hover{border-color:var(--acc)}
 .kpi4 .lbl{font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
 .kpi4 b{font-size:26px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .kpi4 small{font-size:13px}
@@ -156,6 +163,22 @@ details.menu>summary:hover,details.menu[open]>summary{background:var(--panel2);c
 .dash2 .card{padding:20px 22px;border-radius:16px;margin:0}
 .dash2 .card h3{font-weight:600;margin-bottom:10px}
 .dash2 .list>div{padding:10px 0;border-top:1px solid var(--line)}.dash2 .list>div:first-child{border-top:none}
+/* Ferien & Pruefungen */
+.ftab{width:100%;border-collapse:collapse;font-size:14px}
+.ftab th{font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.ftab td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.ftab tr:first-child td{border-top:none}
+.ftab tr.fav td{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.ftab tr.fav td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.ftab .nw{white-space:nowrap}
+.tscroll{overflow-x:auto}
+.fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:2px 0 14px}
+.fbar select{width:auto;min-width:200px}
+.favbtn.on .ic{fill:currentColor;color:var(--warn)}
+.fnote{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.fnote .ic{color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--line)}
+.dot.on{background:var(--ok)}
 /* Widget-Modus */
 body.widget header{display:none}
 body.widget main{max-width:420px;padding:10px}
@@ -169,6 +192,7 @@ body.widget main{max-width:420px;padding:10px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M8.5 7.5h7"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/></symbol><symbol id="i-euro" viewBox="0 0 24 24"><path d="M18 6.5a7 7 0 1 0 0 11"/><path d="M4 10h9M4 14h9"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol><symbol id="i-calgrid" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C10.5 7 10.8 4 12 3c1.2 1 1.5 4 0 6.8zM12 14.2c1.5 2.8 1.2 5.8 0 6.8-1.2-1-1.5-4 0-6.8zM9.8 12C7 10.5 4 10.8 3 12c1 1.2 4 1.5 6.8 0zM14.2 12c2.8-1.5 5.8-1.2 6.8 0-1 1.2-4 1.5-6.8 0z"/></symbol><symbol id="i-widget" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-glasses" viewBox="0 0 24 24"><circle cx="6.5" cy="14.5" r="3.5"/><circle cx="17.5" cy="14.5" r="3.5"/><path d="M10 14.5h4M3 14.5l1.5-7M21 14.5l-1.5-7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.3v.1"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 5v3.5h3.5"/><path d="M4 13a8 8 0 0 0 14.5 4M20 19v-3.5h-3.5"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4.5 4.5"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.8V16c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.2"/><path d="M21.5 9.5V15"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol></defs></svg>
 
 <!-- ============ SPERRBILDSCHIRM ============ -->
 <div id="lock">
@@ -180,7 +204,7 @@ body.widget main{max-width:420px;padding:10px}
       <label>Master-Passwort</label>
       <div class="row" style="gap:6px;flex-wrap:nowrap">
         <input type="password" id="pw1" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus style="flex:1">
-        <button type="button" id="pwShow" title="Passwort anzeigen">👁</button>
+        <button type="button" id="pwShow" title="Passwort anzeigen" aria-label="Passwort anzeigen"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>
       </div>
       <div id="pw2wrap" class="hidden">
         <label>Passwort wiederholen</label>
@@ -212,25 +236,26 @@ body.widget main{max-width:420px;padding:10px}
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
 <header>
-  <span class="brand" id="homeBtn">📚 Tutoring-Dashboard</span>
+  <span class="brand" id="homeBtn"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Tutoring-Dashboard</span>
   <nav id="nav" class="nav">
-    <button data-nav="home">🏠 Übersicht</button>
-    <button data-nav="stud">👥 Schüler</button>
-    <button data-nav="earn" id="earnBtn" title="Einnahmen im Überblick">💶 Einnahmen</button>
-    <button data-nav="tax" id="taxNavBtn" title="Steuer-Schätzung">🧾 Steuern</button>
-    <button data-nav="avail" id="availBtn" title="Wochenverfügbarkeit anzeigen">🗓 Verfügbarkeit</button>
-    <button data-nav="job" id="jobNavBtn">🌸 <span id="jobNavName">Nebentätigkeit</span></button>
+    <button data-nav="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Übersicht</button>
+    <button data-nav="stud"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Schüler</button>
+    <button data-nav="earn" id="earnBtn" title="Einnahmen im Überblick"><svg class="ic" aria-hidden="true"><use href="#i-euro"/></svg>Einnahmen</button>
+    <button data-nav="tax" id="taxNavBtn" title="Steuer-Schätzung"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>Steuern</button>
+    <button data-nav="avail" id="availBtn" title="Wochenverfügbarkeit anzeigen"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg>Verfügbarkeit</button>
+    <button data-nav="job" id="jobNavBtn"><svg class="ic" aria-hidden="true"><use href="#i-flower"/></svg><span id="jobNavName">Nebentätigkeit</span></button>
+    <button data-nav="ferien" id="ferNavBtn" title="Schulferien &amp; Prüfungstermine aller Bundesländer"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>Ferien &amp; Prüfungen</button>
   </nav>
   <span class="sp"></span>
-  <button id="calBtn" title="Termine aus Kalender-Datei (.ics) importieren">📅 Kalender</button>
-  <button id="widgetBtn" title="Kompakter Widget-Modus (auch über #widget in der Adresse)">🪟 Widget</button>
-  <button id="lockNow">🔒 Sperren</button>
-  <details class="menu" id="moreMenu"><summary title="Weitere Funktionen" aria-label="Weitere Funktionen">⚙️</summary>
+  <button id="calBtn" title="Termine aus Kalender-Datei (.ics) importieren"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg>Kalender</button>
+  <button id="widgetBtn" title="Kompakter Widget-Modus (auch über #widget in der Adresse)"><svg class="ic" aria-hidden="true"><use href="#i-widget"/></svg>Widget</button>
+  <button id="lockNow"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Sperren</button>
+  <details class="menu" id="moreMenu"><summary title="Weitere Funktionen" aria-label="Weitere Funktionen"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></summary>
     <div class="menubox">
-      <button id="discreetBtn" title="Namen ausblenden (nur Kürzel)">🕶 Diskret</button>
-      <a href="https://tutoring-plattform.vercel.app/admin" target="_blank" rel="noopener noreferrer" title="Zur Tutoring Plattform (Buchungen, Schüler-/Eltern-Zugang)">🧑‍🏫 Plattform</a>
-      <button id="exportBtn">💾 Backup</button>
-      <button id="pwChangeBtn" title="Master-Passwort ändern">🔑 Passwort</button>
+      <button id="discreetBtn" title="Namen ausblenden (nur Kürzel)"><svg class="ic" aria-hidden="true"><use href="#i-glasses"/></svg>Diskret</button>
+      <a href="https://tutoring-plattform.vercel.app/admin" target="_blank" rel="noopener noreferrer" title="Zur Tutoring Plattform (Buchungen, Schüler-/Eltern-Zugang)"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>Plattform</a>
+      <button id="exportBtn"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Backup</button>
+      <button id="pwChangeBtn" title="Master-Passwort ändern"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Passwort</button>
     </div></details>
 </header>
 <main>
@@ -245,6 +270,8 @@ body.widget main{max-width:420px;padding:10px}
 
 <script>
 "use strict";
+/* Einheitliche Strich-Icons (Sprite am Seitenanfang) */
+const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 /* ========== Krypto (WebCrypto: PBKDF2 + AES-GCM) ========== */
 const VKEY="np_vault_v1", PWKEY="np_pw_v1", ITER=250000;
 /* Bytes -> Base64 ohne Spread: String.fromCharCode(...bytes) sprengt bei grossen
@@ -304,7 +331,7 @@ const savedPw=()=>localStorage.getItem(PWKEY);
 
 function initLockUI(){
   const neu=!hasVault(), pw=savedPw();
-  $("lockTitle").textContent=neu?"Willkommen 👋":"Tutoring-Dashboard";
+  $("lockTitle").textContent=neu?"Willkommen":"Tutoring-Dashboard";
   $("lockHint").textContent=neu?"Lege ein Master-Passwort fest. Es verschlüsselt alle Schülerdaten."
     :pw?"Automatisches Entsperren ist aktiv.":"Master-Passwort eingeben.";
   $("pw2wrap").classList.toggle("hidden",!neu);
@@ -330,7 +357,7 @@ $("firstRunImport").onclick=()=>$("importBtn").click();
 $("pwShow").onclick=()=>{
   const zeigen=$("pw1").type==="password";
   $("pw1").type=zeigen?"text":"password";
-  $("pwShow").textContent=zeigen?"🙈":"👁";
+  $("pwShow").innerHTML=ic(zeigen?"eyeoff":"eye");
 };
 $("forgetBtn").onclick=()=>{ localStorage.removeItem(PWKEY); $("pw1").value=""; initLockUI(); };
 $("resetVault").onclick=e=>{
@@ -463,29 +490,31 @@ function viewWidget(){
     <div class="tile"><span class="lbl">Nächster Termin</span><br>${nxt?`<b>${nxt.datum===heute?"Heute":deDate(nxt.datum).slice(0,6)} ${esc(nxt.uhrzeit||"")}</b><br><small>${esc(dispName(nxt.s))} · ${nxt.dauer||60} min</small>`:`<small>Keine geplanten Termine</small>`}</div>
     <div class="tile"><span class="lbl">Heute</span>
       <div class="list" style="margin-top:6px">${tod.length||jt.length?tod.map(x=>row(`${esc(x.uhrzeit||"")} ${esc(dispName(x.s))}`,`${x.dauer||60} min`,x,`s|${x.s.id}|${x.id}`)).join("")
-        +jt.map(x=>row(`🌸 ${esc(jobCfg().name)}`,`${x.dauer||60} min`,x,`j|${x.id}`)).join(""):`<small>Keine Stunden heute</small>`}</div></div>
+        +jt.map(x=>row(`${ic("flower")}${esc(jobCfg().name)}`,`${x.dauer||60} min`,x,`j|${x.id}`)).join(""):`<small>Keine Stunden heute</small>`}</div></div>
     <div class="two"><div class="tile"><span class="lbl">Verdient</span><br><b>${eur(summe(p))}</b><br><small>offen ${eur(summe(p.filter(x=>!x.bezahlt)))}</small></div>
       <div class="tile"><span class="lbl">Gewinn</span><br><b style="color:${g<0?"var(--bad)":"var(--ok)"}">${eur(g)}</b></div></div>
-    <div class="row"><button class="primary" id="widgetOff" style="flex:1">Zur Vollansicht</button><button id="widgetLock" title="Sperren">🔒</button></div></div>`;
+    <div class="row"><button class="primary" id="widgetOff" style="flex:1">Zur Vollansicht</button><button id="widgetLock" title="Sperren" aria-label="Sperren">${ic("lock")}</button></div></div>`;
 }
 function render(){
   renderNav();
   if(widgetMode){ $("content").innerHTML=viewWidget(); bind(); return; }
   $("content").innerHTML = sel===JOB ? viewJobs() : sel===AVAIL ? viewAvailability() : sel===EARN ? viewEarnings() : sel===TAX ? viewTax()
+    : sel===FER ? viewFerien()
     : sel===STUD ? viewStudents()
     : (sel&&stu() ? viewStudent(stu()) : viewDashboard());
   bind();
   if(sel===AVAIL) mountAvailability();
   if(sel===STUD) renderCalUnknown();
+  if(sel===FER) mountFerien();
 }
-const STUD="__stud__";
+const STUD="__stud__", FER="__ferien__";
 function renderNav(){
-  const cur=sel===JOB?"job":sel===AVAIL?"avail":sel===EARN?"earn":sel===TAX?"tax":(sel===STUD||(sel&&stu()))?"stud":"home";
+  const cur=sel===FER?"ferien":sel===JOB?"job":sel===AVAIL?"avail":sel===EARN?"earn":sel===TAX?"tax":(sel===STUD||(sel&&stu()))?"stud":"home";
   document.querySelectorAll("#nav [data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===cur));
   $("jobNavName").textContent=jobCfg().name;
 }
 document.querySelectorAll("#nav [data-nav]").forEach(b=>b.onclick=()=>{
-  sel={home:null,stud:STUD,earn:EARN,tax:TAX,avail:AVAIL,job:JOB}[b.dataset.nav]; tab="uebersicht"; render(); });
+  sel={home:null,stud:STUD,earn:EARN,tax:TAX,avail:AVAIL,job:JOB,ferien:FER}[b.dataset.nav]; tab="uebersicht"; render(); });
 
 /* Erledigte Stunden eines Schülers (Zeitstunden). */
 const hoursOf=s=>zeitstunden((s.sessions||[]).filter(istNachbereitet));
@@ -512,7 +541,7 @@ function viewStudents(){
 
 /* ---- Kalender-Sync: bekannte Schüler automatisch, unbekannte Namen zur Entscheidung ----
    Direkt nach dem Entsperren und danach alle 5 Minuten. Unbekannte/mehrdeutige Namen werden
-   automatisch als Schüler angelegt (autoStudent, mit ⚠️ bis Klasse/Fächer/Kontakt ergänzt sind);
+   automatisch als Schüler angelegt (autoStudent, mit Warnsymbol bis Klasse/Fächer/Kontakt ergänzt sind);
    nur nicht deutbare Titel landen in calUnk.groups. DB.calSeen merkt sich
    jede Google-Termin-Nummer, die einmal übernommen wurde – auch wenn die Stunde
    später gelöscht wird, entsteht sie nicht erneut. */
@@ -578,7 +607,7 @@ function autoStudent(k,cands,e,dry){
 /* Kleines Symbol am Namen, solange wichtige Daten fehlen. */
 const MUSS_FELDER=[["klasse","Klasse"],["faecher","Fächer"],["vermittlung","Vermittlung"]];
 const fehlt=s=>s.aktiv===false?[]:MUSS_FELDER.filter(([k])=>!String(s[k]||"").trim()).map(([,l])=>l);
-const unvollst=s=>{ const f=fehlt(s); return f.length?` <span class="incomplete" title="Daten fehlen: ${f.join(", ")}" aria-label="Daten fehlen: ${f.join(", ")}">⚠️</span>`:""; };
+const unvollst=s=>{ const f=fehlt(s); return f.length?` <span class="incomplete" title="Daten fehlen: ${f.join(", ")}" aria-label="Daten fehlen: ${f.join(", ")}">${ic("warn")}</span>`:""; };
 /* Titel bzw. Meet-Gäste -> {k: Name/Text, m: Schüler-ID | JOB | "?" | null}. */
 function calResolve(e){
   let k=normSum(e.summary), m=k&&k!=="(ohne Titel)"?matchStudentStrict(e.summary):null;
@@ -699,22 +728,22 @@ function stopCalSync(){ clearInterval(calTimer); calTimer=null; calUnk={ts:0,las
 
 function calStatHTML(){
   if(!gsaOn()) return "";
-  if(calUnk.busy&&!calUnk.last) return "📅 Kalender wird abgerufen …";
-  if(calUnk.err) return `<span style="color:var(--bad)">📅 Kalender-Abruf fehlgeschlagen: ${esc(calUnk.err)}</span>`;
+  if(calUnk.busy&&!calUnk.last) return ic("calgrid")+"Kalender wird abgerufen …";
+  if(calUnk.err) return `<span style="color:var(--bad)">${ic("calgrid")}Kalender-Abruf fehlgeschlagen: ${esc(calUnk.err)}</span>`;
   if(!calUnk.last) return "";
-  return `📅 Kalender synchronisiert · ${calUnk.last}${calUnk.busy?" (aktualisiert …)":""}${calUnk.added?` · ${calUnk.added} neue Stunde(n)`:""}${calUnk.removed?` · ${calUnk.removed} gelöschte entfernt`:""}${calUnk.moved?` · ${calUnk.moved} verschoben`:""}${calUnk.created?` · ${calUnk.created} neue(r) Schüler angelegt: ${esc((calUnk.newNames||[]).join(", "))} (⚠️ = Daten ergänzen)`:""}`;
+  return `${ic("calgrid")}Kalender synchronisiert · ${calUnk.last}${calUnk.busy?" (aktualisiert …)":""}${calUnk.added?` · ${calUnk.added} neue Stunde(n)`:""}${calUnk.removed?` · ${calUnk.removed} gelöschte entfernt`:""}${calUnk.moved?` · ${calUnk.moved} verschoben`:""}${calUnk.created?` · ${calUnk.created} neue(r) Schüler angelegt: ${esc((calUnk.newNames||[]).join(", "))} (${ic("warn")} = Daten ergänzen)`:""}`;
 }
 function setCalStat(){ ["calStat","calStat2"].forEach(i=>{ const el=$(i); if(el) el.innerHTML=calStatHTML()||"Kalender wird abgerufen …"; }); }
 const calWaiting=()=>Object.keys(calUnk.groups).length;
 
 function renderCalUnknown(){
   const box=$("calUnknown"); if(!box) return;
-  if(!gsaOn()||!tutorCal()){ box.innerHTML=`<div class="card"><h3>📅 Schüler aus dem Kalender</h3>
-    <p><small>Google-Kalender ist noch nicht verbunden (📅 Kalender oben). Danach erscheinen hier automatisch Namen, die noch nicht in der Liste sind.</small></p></div>`; return; }
+  if(!gsaOn()||!tutorCal()){ box.innerHTML=`<div class="card"><h3>${ic("calgrid")}Schüler aus dem Kalender</h3>
+    <p><small>Google-Kalender ist noch nicht verbunden (Kalender oben). Danach erscheinen hier automatisch Namen, die noch nicht in der Liste sind.</small></p></div>`; return; }
   const g=calUnk.groups, keys=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
   box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between">
-    <h3 style="margin:0">📅 Neue Namen im Kalender – deine Entscheidung</h3>
-    <button id="calUnkReload" class="ghost">↻ jetzt abrufen</button></div>
+    <h3 style="margin:0">${ic("calgrid")}Neue Namen im Kalender – deine Entscheidung</h3>
+    <button id="calUnkReload" class="ghost">${ic("refresh")}jetzt abrufen</button></div>
     <p><small id="calStat2">${calStatHTML()||"Kalender wird abgerufen …"}</small></p>
     ${keys.length?`<p><small>Diese Titel ließen sich keinem Namen zuordnen und wurden <b>nicht automatisch</b> angelegt.
     „Übernehmen“ legt den Schüler an und trägt alle zugehörigen Termine als geplant ein, „Ignorieren“ blendet den Namen aus.</small></p>
@@ -724,9 +753,9 @@ function renderCalUnknown(){
         <span><b>${esc(k)}</b><br><small>${xs.length} Termine (${past} vergangen) · ${stdFmt(h)} Std · zuletzt ${deDate(xs[xs.length-1].datum)}</small></span>
         <span><button class="primary" data-unkadd="${i}">Übernehmen</button>
         <button class="ghost" data-unkign="${i}" title="Nicht mehr anzeigen (z. B. Pause, privat)">Ignorieren</button></span></div>`}).join("")}</div>`
-    :(calUnk.err||!calUnk.last?"":`<p class="empty">✓ Keine neuen Namen – alles zugeordnet.</p>`)}
+    :(calUnk.err||!calUnk.last?"":`<p class="empty">${ic("check")}Keine neuen Namen – alles zugeordnet.</p>`)}
     ${calUnk.amb.length?`<p class="pill warn" style="display:inline-block">Unklare Zuordnung (mehrere passende Schüler), nicht importiert: ${calUnk.amb.map(esc).join(", ")}
-    – bitte über 📅 Kalender → Termine abrufen zuordnen.</p>`:""}</div>`;
+    – bitte über „Kalender“ → Termine abrufen zuordnen.</p>`:""}</div>`;
   $("calUnkReload").onclick=()=>autoCalSync(true);
   document.querySelectorAll("[data-unkadd]").forEach(b=>b.onclick=()=>{
     const k=keys[+b.dataset.unkadd], evs=g[k];
@@ -818,7 +847,7 @@ function monatsAbrechnung(){
 function unpaidDue(){
   const out=[];
   students().filter(s=>!istPlattform(s)).forEach(s=>(s.sessions||[]).filter(x=>zaehlt(x)&&!x.bezahlt&&vorbei(x)).forEach(x=>out.push({datum:x.datum,uhr:x.uhrzeit||"",titel:dispName(s),sub:`${x.dauer||60} min${x.status===NA?" · "+NA_LABEL:""}`,preis:+x.preis||0,ref:`s|${s.id}|${x.id}`})));
-  jobs().filter(x=>!x.bezahlt&&vorbei(x)).forEach(x=>out.push({datum:x.datum,uhr:x.uhrzeit||"",titel:"🌸 "+jobCfg().name,sub:`${x.dauer||60} min`,preis:+x.preis||0,ref:`j|${x.id}`}));
+  jobs().filter(x=>!x.bezahlt&&vorbei(x)).forEach(x=>out.push({datum:x.datum,uhr:x.uhrzeit||"",titel:jobCfg().name,sub:`${x.dauer||60} min`,preis:+x.preis||0,ref:`j|${x.id}`}));
   return out.sort((a,b)=>(b.datum+b.uhr).localeCompare(a.datum+a.uhr));
 }
 function viewDashboard(){
@@ -834,11 +863,11 @@ function viewDashboard(){
 
   const lb=DB.lastBackup?new Date(DB.lastBackup):null, tage=lb?Math.floor((Date.now()-lb)/864e5):null;
   const backupBanner=(lb===null||tage>=7)?`<div class="card" style="border:2px solid var(--bad)">
-    <div class="row" style="justify-content:space-between"><span>⚠️ <b>${lb?`Letztes Backup vor ${tage} Tagen`:"Noch kein Backup gespeichert"}.</b>
+    <div class="row" style="justify-content:space-between"><span>${ic("warn")}<b>${lb?`Letztes Backup vor ${tage} Tagen`:"Noch kein Backup gespeichert"}.</b>
     Ohne .npv-Backup sind alle Daten bei Browser-Problemen weg.</span>
     <button class="primary" id="bannerBackup">Jetzt Backup speichern</button></div></div>`:"";
-  const calBanner=calWaiting()?`<div class="card" style="border:2px solid var(--accent)">
-    <div class="row" style="justify-content:space-between"><span>📅 <b>${calWaiting()} neue${calWaiting()===1?"r Name":" Namen"} im Kalender</b> –
+  const calBanner=calWaiting()?`<div class="card" style="border:1px solid var(--acc)">
+    <div class="row" style="justify-content:space-between"><span>${ic("calgrid")}<b>${calWaiting()} neue${calWaiting()===1?"r Name":" Namen"} im Kalender</b> –
     noch nicht in der Schülerliste, wartet auf deine Entscheidung.</span>
     <button class="primary" id="bannerCal">Zur Entscheidung</button></div></div>`:"";
   const ms=yearStats(heute.slice(0,4)), mi=+heute.slice(5,7)-1, gewM=ms.gew[mi];
@@ -852,8 +881,8 @@ function viewDashboard(){
     <div><span class="lbl">Nächster Termin</span><b>${nxtTxt}</b><small>${nxt?esc(dispName(nxt.s)):"Keine geplanten Termine"} · heute ${todayN} Stunde${todayN===1?"":"n"}</small></div>
     <div id="kpiEarn" title="Zu den Einnahmen"><span class="lbl">Verdient im Monat</span><b>${eur(summe(p))}</b><small>bezahlt ${eur(summe(p.filter(x=>x.bezahlt)))} · <span style="color:var(--bad)">offen ${eur(summe(p.filter(x=>!x.bezahlt)))}</span></small></div>
     <div id="kpiProfit" title="Zur Ausgaben-Auswertung"><span class="lbl">Gewinn im Monat</span><b style="color:${gewM<0?"var(--bad)":"var(--ok)"}">${eur(gewM)}</b><small>Ausgaben ${eur(ms.exp[mi])}</small><button class="tilebtn" data-newexp>+ Ausgabe eintragen</button></div>
-    <div id="kpiAction" title="${fehlend?"Zu den Schülern":"Nachbereiten"}"><span class="lbl">Handlungsbedarf</span><b style="color:${aufg?"var(--warn)":"var(--ok)"}">${aufg?aufg:"✓"}</b>
-      <small>${ueberfaellig.length} nachzubereiten · ${fehlend} Schüler ⚠️</small></div>
+    <div id="kpiAction" title="${fehlend?"Zu den Schülern":"Nachbereiten"}"><span class="lbl">Handlungsbedarf</span><b style="color:${aufg?"var(--warn)":"var(--ok)"}">${aufg?aufg:ic("check")}</b>
+      <small>${ueberfaellig.length} nachzubereiten · ${fehlend} Schüler ${ic("warn")}</small></div>
   </div>
   <div class="dash2 ${ueberfaellig.length?"two":""}">
   ${ueberfaellig.length?`<div class="card"><h3>Noch nicht nachbereitet</h3>
@@ -889,9 +918,9 @@ function viewDashboard(){
 
 let earnView="einnahmen", earnYear=today().slice(0,4);
 function earnTabs(){
-  return `<div class="tabsrow"><div class="tabs"><button data-etab="einnahmen" class="${earnView==="einnahmen"?"active":""}">💶 Einnahmen</button>
-    <button data-etab="ausgaben" class="${earnView==="ausgaben"?"active":""}" title="Ausgaben eintragen und Jahresauswertung">🧾 Ausgaben</button>
-    <button data-etab="tag" class="${earnView==="tag"?"active":""}">📅 Tageseinnahmen</button></div>
+  return `<div class="tabsrow"><div class="tabs"><button data-etab="einnahmen" class="${earnView==="einnahmen"?"active":""}">${ic("euro")}Einnahmen</button>
+    <button data-etab="ausgaben" class="${earnView==="ausgaben"?"active":""}" title="Ausgaben eintragen und Jahresauswertung">${ic("receipt")}Ausgaben</button>
+    <button data-etab="tag" class="${earnView==="tag"?"active":""}">${ic("calgrid")}Tageseinnahmen</button></div>
     <button class="primary" data-newexp>+ Ausgabe eintragen</button></div>`;
 }
 function viewEarnings(){
@@ -917,7 +946,7 @@ function viewIncome(){
   return `
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">💶 Einnahmen</h2>
+      <h2 style="margin:0">${ic("euro")}Einnahmen</h2>
       <select id="periodSel" style="width:auto">
         <option value="monat" ${dashPeriod==="monat"?"selected":""}>Dieser Monat</option>
         <option value="jahr" ${dashPeriod==="jahr"?"selected":""}>Dieses Jahr</option>
@@ -940,7 +969,7 @@ function viewIncome(){
     ${(()=>{ const jc=jobCfg(), jp=jobs().filter(filt);
       if(!jobs().length) return "";
       return `<div class="row" style="justify-content:space-between;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
-        <span>🌸 <a href="#" data-s="${JOB}">${esc(jc.name)}</a> <small>(nicht in den Nachhilfe-Zahlen)</small><br>
+        <span>${ic("flower")}<a href="#" data-s="${JOB}">${esc(jc.name)}</a> <small>(nicht in den Nachhilfe-Zahlen)</small><br>
           <small>${jp.length} Einsätze · ${stdFmt(zeitstunden(jp))} h</small></span>
         <span style="text-align:right"><b>${eur(summe(jp))}</b><br>
           <small>Gesamt ${labelP}: <b>${eur(summe(p)+summe(jp))}</b></small></span>
@@ -956,7 +985,7 @@ function viewIncome(){
         ${kats.map(k=>`<div class="row" style="justify-content:space-between;gap:12px">
           <span style="width:100px">${esc(k)}</span>
           <span style="flex:1;min-width:80px;background:var(--panel2);border-radius:99px;height:8px;overflow:hidden">
-            <span style="display:block;height:8px;width:${Math.round(summe(gr[k])/maxK*100)}%;background:var(--accent)"></span></span>
+            <span style="display:block;height:8px;width:${Math.round(summe(gr[k])/maxK*100)}%;background:var(--acc)"></span></span>
           <span><small>${gr[k].length} Std</small> &nbsp;<b>${eur(summe(gr[k]))}</b></span>
         </div>`).join("")}</div>
       </div>`; })()}
@@ -969,14 +998,14 @@ function viewIncome(){
         <div class="row" style="justify-content:space-between;gap:12px">
           <span style="width:80px">${k.split("-").reverse().join("/")}</span>
           <span style="flex:1;min-width:80px;background:var(--panel2);border-radius:99px;height:8px;overflow:hidden;display:flex">
-            <span style="display:block;height:8px;width:${pctS}%;background:var(--accent)"></span>
+            <span style="display:block;height:8px;width:${pctS}%;background:var(--acc)"></span>
             <span style="display:block;height:8px;width:${pctJ}%;background:var(--warn)"></span>
           </span>
           <span><b>${eur(su+ju)}</b></span>
         </div>
         <div class="row" style="justify-content:space-between;gap:12px;padding-left:92px">
           <small>${v.sess.length} Std · ${stdFmt(zeitstunden(v.sess))} h · Nachhilfe ${eur(su)}</small>
-          ${v.job.length?`<small>🌸 ${v.job.length} Einsätze · ${stdFmt(zeitstunden(v.job))} h · ${jc.name} ${eur(ju)}</small>`:""}
+          ${v.job.length?`<small>${ic("flower")}${v.job.length} Einsätze · ${stdFmt(zeitstunden(v.job))} h · ${jc.name} ${eur(ju)}</small>`:""}
         </div>
       </div>`;
     }).join("")}</div></div>`; })():""}`;
@@ -1015,7 +1044,7 @@ function viewDaily(){
     wkTot+=su+ju; wkPaid+=summe(xs.filter(x=>x.bezahlt)); wkCnt+=xs.length;
     cells+=`<button type="button" class="day ${xs.length?(o?"open":"paid"):""} ${k===heute?"today":""} ${k===eDay?"sel":""}" data-eday="${k}" aria-label="${deDate(k)}${xs.length?": "+eur(su+ju)+(o?" (offen)":""):""}">
       <span class="dn">${i}</span>${xs.length?`<span class="tot">${kfmt(su+ju)} €</span>
-      ${v.sess.length?`<span class="sub"><i style="background:var(--accent)"></i>${kfmt(su)}</span>`:""}
+      ${v.sess.length?`<span class="sub"><i style="background:var(--acc)"></i>${kfmt(su)}</span>`:""}
       ${v.job.length?`<span class="sub"><i style="background:var(--warn)"></i>${kfmt(ju)}</span>`:""}
       ${o?`<span class="sub" style="color:var(--bad)">● offen</span>`:""}`:""}</button>`;
     col++;
@@ -1023,7 +1052,7 @@ function viewDaily(){
   }
   return `<div class="card">
     <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">📅 Tageseinnahmen</h2>
+      <h2 style="margin:0">${ic("calgrid")}Tageseinnahmen</h2>
       <div class="row">
         <button id="calPrev" title="Vorheriger Monat">‹</button>
         <select id="calMon" style="width:auto">${MONATE_LANG.map((m,i)=>`<option value="${i+1}" ${i+1===M?"selected":""}>${m}</option>`).join("")}</select>
@@ -1034,13 +1063,13 @@ function viewDaily(){
     </div>
     <div class="kpi" style="margin-top:12px">
       <div><small>Verdient ${MONATE_LANG[M-1]} ${Y}</small><b>${eur(tot)}</b></div>
-      <div><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)"></i> Nachhilfe</small><b>${eur(summe(sN))}</b><small>${sN.length} Std</small></div>
+      <div><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc)"></i> Nachhilfe</small><b>${eur(summe(sN))}</b><small>${sN.length} Std</small></div>
       <div><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn)"></i> ${esc(jobCfg().name)}</small><b>${eur(summe(jN))}</b><small>${jN.length} Einsätze</small></div>
       <div><small>Bezahlt</small><b style="color:var(--ok)">${eur(paid)}</b></div>
       <div><small>Noch offen</small><b style="color:${open>0.004?"var(--bad)":"inherit"}">${eur(open)}</b></div>
     </div>
     <div class="ecal" id="ecal">${cells}</div>
-    <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Nachhilfe</span><span><i style="background:var(--warn)"></i>Nebentätigkeit</span>
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--acc)"></i>Nachhilfe</span><span><i style="background:var(--warn)"></i>Nebentätigkeit</span>
       <span><i style="background:var(--bad)"></i>Zahlung offen</span><span><i style="background:var(--ok)"></i>alles bezahlt</span></div>
   </div>
   ${eDay.startsWith(eMonth)?dayDetail(eDay,days[eDay]):`<div class="card"><div class="empty">Tag anklicken für Details.</div></div>`}`;
@@ -1054,7 +1083,7 @@ function dayDetail(k,v){
   const su=summe(v.sess), ju=summe(v.job);
   return `<div class="card" id="dayDetail"><div class="row" style="justify-content:space-between">
       <h3 style="margin:0">${deDate(k)} · ${eur(su+ju)}</h3><small>${v.sess.length+v.job.length} Einträge</small></div>
-    ${v.sess.length?`<h4 style="margin:12px 0 4px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)"></i> Nachhilfe · ${eur(su)}</h4><div class="list">
+    ${v.sess.length?`<h4 style="margin:12px 0 4px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc)"></i> Nachhilfe · ${eur(su)}</h4><div class="list">
       ${v.sess.map(x=>row(`<a href="#" data-s="${x.s.id}">${esc(dispName(x.s))}</a>${unvollst(x.s)} ${esc(x.uhrzeit||"")}`,`${x.dauer||60} min · ${esc(x.s.vermittlung||"Privat")}`,x,`s|${x.s.id}|${x.id}`)).join("")}</div>`:""}
     ${v.job.length?`<h4 style="margin:12px 0 4px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn)"></i> ${esc(jobCfg().name)} · ${eur(ju)}</h4><div class="list">
       ${v.job.map(x=>row(esc(x.notiz||jobCfg().name)+" "+esc(x.uhrzeit||""),`${x.dauer||60} min`,x,`j|${x.id}`)).join("")}</div>`:""}
@@ -1093,7 +1122,7 @@ function viewTax(){
   const inp=([k,l])=>`<div><label>${l}</label><input type="number" step="0.01" min="0" data-tax="${k}" value="${esc(c[k]??(k==="vor"?"":0))}" placeholder="0"></div>`;
   return `<div class="card">
     <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">🧾 Steuern ${y}</h2>
+      <h2 style="margin:0">${ic("receipt")}Steuern ${y}</h2>
       <div class="row"><select id="yearSel" style="width:auto">${[...ys].sort().reverse().map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select>
         <button data-newexp>+ Ausgabe eintragen</button>
         <button class="primary" id="taxExport">Steuer-Export (CSV)</button></div>
@@ -1122,7 +1151,7 @@ function viewTax(){
     </table>
     <div class="kpi" style="margin-top:12px"><div><small>${t.diff>=0?"Voraussichtliche Nachzahlung":"Voraussichtliche Erstattung"}</small>
       <b id="taxResult" style="color:${t.diff>0?"var(--bad)":"var(--ok)"}">${eur(Math.abs(t.diff))}</b></div></div>
-    <p><small>⚠️ Grobe Schätzung (Einzelveranlagung), ersetzt keine Steuerberatung. Ohne Solidaritätszuschlag, Freibeträge für Kinder, Gewerbesteuer und Umsatzsteuer; Tarif 2026 für alle Jahre.</small></p>
+    <p><small>${ic("warn")}Grobe Schätzung (Einzelveranlagung), ersetzt keine Steuerberatung. Ohne Solidaritätszuschlag, Freibeträge für Kinder, Gewerbesteuer und Umsatzsteuer; Tarif 2026 für alle Jahre.</small></p>
   </div>`;
 }
 
@@ -1172,7 +1201,7 @@ function chartSVG(st){
   const span=mx-mnN, y=v=>T+(mx-v)/span*ih, y0=y(0);
   const ticks=[]; const step=span/4; for(let i=0;i<=4;i++) ticks.push(mnN+step*i);
   const gw=iw/12, bw=Math.min(15,gw/3.6);
-  const defs=[["gi","--ok"],["ga","--bad"],["gg","--accent"]].map(([id,c])=>
+  const defs=[["gi","--ok"],["ga","--bad"],["gg","--acc"]].map(([id,c])=>
     `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(${c});stop-opacity:1"/><stop offset="1" style="stop-color:var(${c});stop-opacity:.68"/></linearGradient>`).join("");
   const fmt=v=>Math.round(v).toLocaleString("de-DE")+" €";
   let g=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Einnahmen, Ausgaben und Gewinn pro Monat"><defs>${defs}</defs>`;
@@ -1198,7 +1227,7 @@ function viewExpenses(){
   return `
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">🧾 Jahresauswertung</h2>
+      <h2 style="margin:0">${ic("receipt")}Jahresauswertung</h2>
       <div class="row"><select id="yearSel" style="width:auto">${[...ys].sort().reverse().map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select>
       <button class="primary" id="taxExport">Steuer-Export (CSV)</button></div>
     </div>
@@ -1210,7 +1239,7 @@ function viewExpenses(){
         <small>${eur(nowStats.inc[mNow])} − ${eur(nowStats.exp[mNow])}</small></div>
     </div>
     <div class="legend" style="margin:14px 0 4px">
-      <span><i style="background:var(--ok)"></i>Einnahmen</span><span><i style="background:var(--bad)"></i>Ausgaben</span><span><i style="background:var(--accent)"></i>Gewinn</span></div>
+      <span><i style="background:var(--ok)"></i>Einnahmen</span><span><i style="background:var(--bad)"></i>Ausgaben</span><span><i style="background:var(--acc)"></i>Gewinn</span></div>
     ${chartSVG(st)}
     <table class="mtab"><tr><th>Monat</th><th>Einnahmen</th><th>Ausgaben</th><th>Gewinn</th></tr>
       ${MONATE.map((n,i)=>`<tr><td>${n}</td><td>${eur(st.inc[i])}</td><td>${eur(st.exp[i])}</td><td style="color:${col(st.gew[i])}">${eur(st.gew[i])}</td></tr>`).join("")}
@@ -1229,9 +1258,9 @@ function viewExpenses(){
         <div class="list">${xs.map(x=>`<div class="row" style="justify-content:space-between">
           <span>${deDate(x.datum)} · ${esc(x.beschreibung||"–")} <span class="pill">${esc(x.kategorie)}</span></span>
           <span><b>${eur(num(x.betrag))}</b>
-            <button class="ghost" data-expcopy="${x.id}" title="Diese Ausgabe +1 Monat kopieren">⎘</button>
-            <button class="ghost" data-expedit="${x.id}">✎</button>
-            <button class="ghost danger" data-expdel="${x.id}">✕</button></span></div>`).join("")}</div>
+            <button class="ghost" data-expcopy="${x.id}" title="Diese Ausgabe +1 Monat kopieren" aria-label="Kopieren">${ic("copy")}</button>
+            <button class="ghost" data-expedit="${x.id}" aria-label="Bearbeiten">${ic("edit")}</button>
+            <button class="ghost danger" data-expdel="${x.id}" aria-label="Löschen">${ic("x")}</button></span></div>`).join("")}</div>
       </div>`).join("")||`<div class="empty" style="margin-top:10px">Noch keine Ausgaben in ${y}.</div>`}
   </div>`;
 }
@@ -1302,7 +1331,7 @@ function payModal(){
   students().forEach(s=>(s.sessions||[]).filter(zaehlt).forEach(x=>
     eintraege.push({id:`s|${s.id}|${x.id}`,datum:x.datum,titel:dispName(s),
       sub:`${x.dauer||60} min${x.uhrzeit?" · "+x.uhrzeit:""}${x.status===NA?" · "+NA_LABEL:""}`,preis:+x.preis||0,bezahlt:!!x.bezahlt,plattform:istPlattform(s),ref:x})));
-  jobs().forEach(x=>eintraege.push({id:`j|${x.id}`,datum:x.datum,titel:"🌸 "+jobCfg().name,
+  jobs().forEach(x=>eintraege.push({id:`j|${x.id}`,datum:x.datum,titel:jobCfg().name,
     sub:`${x.dauer||60} min${x.notiz?" · "+x.notiz:""}`,preis:+x.preis||0,bezahlt:!!x.bezahlt,ref:x}));
   eintraege.sort((a,b)=>b.datum.localeCompare(a.datum));
 
@@ -1354,7 +1383,7 @@ function viewJobs(){
   const offen=list.filter(x=>!x.bezahlt);
   const mon={};list.forEach(x=>{const k=x.datum.slice(0,7);(mon[k] ||= []).push(x)});
   return `<div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <h2 style="margin:0">🌸 ${esc(j.name)}</h2>
+      <h2 style="margin:0">${ic("flower")}${esc(j.name)}</h2>
       <div class="row"><button class="primary" id="newJob">+ Eintrag</button><button id="jobSettings">Einstellungen</button></div>
     </div>
     <div class="card">
@@ -1375,7 +1404,7 @@ function viewJobs(){
           <span><b>${deDate(x.datum)}</b> ${esc(x.uhrzeit||"")} · ${x.dauer||60} min${x.notiz?`<br><small>${esc(x.notiz)}</small>`:""}</span>
           <span>${eur(x.preis)}
           <button data-jpay="${x.id}" class="pill ${x.bezahlt?"ok":"warn"}" style="border:none" title="${x.bezahlt&&x.bezahltAm?"bezahlt am "+deDate(x.bezahltAm):""}">${x.bezahlt?"bezahlt":"offen"}</button>
-          <button class="ghost" data-jedit="${x.id}">✎</button><button class="ghost danger" data-jdel="${x.id}">✕</button></span>
+          <button class="ghost" data-jedit="${x.id}" aria-label="Bearbeiten">${ic("edit")}</button><button class="ghost danger" data-jdel="${x.id}" aria-label="Löschen">${ic("x")}</button></span>
         </div>`).join("")}</div></div>`).join("")||`<div class="empty">Noch keine Einträge.</div>`}`;
 }
 
@@ -1446,7 +1475,7 @@ function tabVorb(s){
   return `<div class="card"><h3>Automatischer Vorschlag für die nächste Stunde</h3>
     <div class="list">
       <div><b>1. Offene Punkte aus der letzten Stunde</b><br>${last&&last.offen?esc(last.offen):"<small>–</small>"}</div>
-      <div><b>2. Themen mit Übungsbedarf</b><br>${schwach.length?schwach.map(t=>`<span class="pill ${t.status==="offen"?"bad":"warn"}">${esc(t.name)}</span>`).join(" "):"<small>alles sicher 🎉</small>"}</div>
+      <div><b>2. Themen mit Übungsbedarf</b><br>${schwach.length?schwach.map(t=>`<span class="pill ${t.status==="offen"?"bad":"warn"}">${esc(t.name)}</span>`).join(" "):"<small>alles sicher</small>"}</div>
       <div><b>3. Ziele</b><br>${esc(s.ziele||"–")}</div>
     </div>
   </div>
@@ -1468,7 +1497,7 @@ function tabSess(s){
         <b>${deDate(x.datum)} ${esc(x.uhrzeit||"")}</b>
         <span>${x.status==="geplant"?'<span class="pill acc">geplant</span>':x.status==="abgesagt"?'<span class="pill">abgesagt</span>':x.status===NA?`<span class="pill warn">${NA_LABEL}</span>`:'<span class="pill ok">erledigt</span>'}
         ${zaehlt(x)?`<span class="pill ${x.bezahlt?"ok":"warn"}">${x.bezahlt?"bezahlt":"offen"}</span>`:""}
-        <button class="ghost" data-edit="${x.id}">✎</button><button class="ghost danger" data-delsess="${x.id}">✕</button></span>
+        <button class="ghost" data-edit="${x.id}" aria-label="Bearbeiten">${ic("edit")}</button><button class="ghost danger" data-delsess="${x.id}" aria-label="Löschen">${ic("x")}</button></span>
       </div>
       ${x.inhalt?`<div><small>Behandelt:</small> ${esc(x.inhalt)}</div>`:""}
       ${x.verstanden?`<div><small>Sitzt:</small> ${esc(x.verstanden)}</div>`:""}
@@ -1489,7 +1518,7 @@ function tabTopics(s){
       ${items.map(x=>`<div class="row" style="justify-content:space-between">
         <span>${esc(x.name)}${x.notiz?`<br><small>${esc(x.notiz)}</small>`:""}<br><small>zuletzt: ${deDate(x.updated)||"–"}</small></span>
         <span><button data-cycle="${x.id}" class="pill ${x.status==="sicher"?"ok":x.status==="wackelig"?"warn":"bad"}" style="border:none">${esc(x.status)}</button>
-        <button class="ghost" data-etopic="${x.id}">✎</button><button class="ghost danger" data-dtopic="${x.id}">✕</button></span>
+        <button class="ghost" data-etopic="${x.id}" aria-label="Bearbeiten">${ic("edit")}</button><button class="ghost danger" data-dtopic="${x.id}" aria-label="Löschen">${ic("x")}</button></span>
       </div>`).join("")}</div>`).join(""):`<div class="empty">Noch keine Themen. Lege pro Fach die Lerninhalte an.</div>`}
   </div>`;
 }
@@ -1980,13 +2009,13 @@ async function reconRun(msg){
     if(!R) return;
     const n=R.diff.gone.length, v=R.diff.moved.length;                 // frisch geprüft, direkt vor dem Ändern
     calCleanup(R.diff,R.cal); await save(); render();
-    await reconRun(`✓ ${n} entfernt · ${v} aktualisiert`);
+    await reconRun(`${ic("check")}${n} entfernt · ${v} aktualisiert`);
   };
   $("reconGo").onclick=async()=>{
     const R=reconR, withIgn=!!($("reconIgn")&&$("reconIgn").checked);
     $("reconGo").disabled=true; out.insertAdjacentHTML("afterbegin","<p>Wird übernommen …</p>");
     const r=await calReconApply(R,withIgn); render();
-    await reconRun(`✓ ${r.added} Termin(e) übernommen${r.newS?` · ${r.newS} neue(r) Schüler angelegt (⚠️ = Daten ergänzen)`:""}`);
+    await reconRun(`${ic("check")}${r.added} Termin(e) übernommen${r.newS?` · ${r.newS} neue(r) Schüler angelegt (${ic("warn")} = Daten ergänzen)`:""}`);
   };
 }
 
@@ -2209,8 +2238,8 @@ async function gsaPickCalendars(){
     const von=new Date(), bis=new Date(Date.now()+30*864e5);
     const zeilen=await Promise.all(ids.map(async id=>{
       try{ const ev=await gcalEvents(von.toISOString(),bis.toISOString(),id);
-        return `<div><span class="pill ok">✓</span> ${esc(id)} – ${ev.length} Termine (30 Tage)</div>`; }
-      catch(err){ return `<div><span class="pill bad">✗</span> ${esc(id)} – ${esc(err.message)}</div>`; }
+        return `<div><span class="pill ok">${ic("check")}</span> ${esc(id)} – ${ev.length} Termine (30 Tage)</div>`; }
+      catch(err){ return `<div><span class="pill bad">${ic("x")}</span> ${esc(id)} – ${esc(err.message)}</div>`; }
     }));
     out.innerHTML=zeilen.join("");
   };
@@ -2367,12 +2396,12 @@ function viewAvailability(){
   if(!availWeek) availWeek=wkStartKey(new Date());
   return `<div class="card">
     <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">🗓 Verfügbarkeit</h2>
+      <h2 style="margin:0">${ic("calgrid")}Verfügbarkeit</h2>
       <div class="row">
         <button type="button" id="wkPrev">← Vorherige Woche</button>
         <button type="button" id="wkToday">Diese Woche</button>
         <button type="button" id="wkNext">Nächste Woche →</button>
-        <button type="button" class="primary" id="wkPng">🖼 Als Bild</button>
+        <button type="button" class="primary" id="wkPng">${ic("image")}Als Bild</button>
       </div>
     </div>
     <p id="wkLabel" style="color:var(--muted);margin:4px 0 10px"></p>
@@ -2397,7 +2426,7 @@ async function loadAvail(){
     // Ohne Kalender-ID kaeme eine leere Liste zurueck – das saehe aus wie
     // "komplett frei" und waere schlicht falsch.
     $("wkBody").innerHTML=`<p class="empty">Es ist noch kein Kalender ausgewählt.<br>
-      📅 Kalender → <b>Kalender wählen</b> (oder die Zugangsdatei erneut auswählen).</p>`;
+      Kalender → <b>Kalender wählen</b> (oder die Zugangsdatei erneut auswählen).</p>`;
     return;
   }
   if(gsaOn()){                                  // Direktzugriff, ohne Server
@@ -2406,7 +2435,7 @@ async function loadAvail(){
     catch(err){
       if(sel!==AVAIL) return;
       $("wkBody").innerHTML=`<p class="empty">Google-Abruf fehlgeschlagen: ${esc(err.message)}<br>
-        Unter 📅 Kalender lässt sich die Verbindung prüfen.</p>`;
+        Unter „Kalender“ lässt sich die Verbindung prüfen.</p>`;
       return;
     }
   } else {
@@ -2418,7 +2447,7 @@ async function loadAvail(){
     }catch{
       if(sel!==AVAIL) return;
       $("wkBody").innerHTML=`<p class="empty">Noch keine Kalender-Quelle.<br>
-        Unter 📅 Kalender → <b>Google verbinden</b> einmalig einrichten – dann läuft es ohne Server.</p>`;
+        Unter „Kalender“ → <b>Google verbinden</b> einmalig einrichten – dann läuft es ohne Server.</p>`;
       return;
     }
   }
@@ -2435,7 +2464,7 @@ function renderGrid(){
      "frei" eingetragener mehrtaegiger Eintrag im Hauptkalender). */
   const langeTermine=(lastBusy||[]).filter(b=>new Date(b.end)-new Date(b.start)>20*3600e3);
   const warnHtml=langeTermine.length?`<p class="pill bad" style="display:inline-block;margin:0 0 8px">
-      ⚠️ ${langeTermine.length===1?"Ein Termin blockiert":"Termine blockieren"} mehrere Tage am Stück
+      ${ic("warn")}${langeTermine.length===1?"Ein Termin blockiert":"Termine blockieren"} mehrere Tage am Stück
       (${langeTermine.map(b=>`${deDate(isoLocal(new Date(b.start)))}–${deDate(isoLocal(new Date(b.end)))}`).join(", ")}).
       Falls das nicht stimmt: im Google Kalender prüfen, ob der Termin wirklich als „beschäftigt" statt „frei" markiert ist.
     </p>`:"";
@@ -2468,7 +2497,7 @@ function renderGrid(){
   }).join("");
   const hourLabels=hours.map(h=>`<div style="height:${HH}px;position:relative"><span style="position:absolute;top:-7px;right:6px;font-size:11px;color:var(--muted)">${h===0?"":String(h).padStart(2,"0")+":00"}</span></div>`).join("");
   const prev=$("wkScroll")?$("wkScroll").scrollTop:null;
-  const nameHint=zeigNamen?`<p style="color:var(--muted);margin:0 0 8px"><small>🔒 Namen siehst nur du hier im Browser – der Bild-Export bleibt anonym ("belegt").</small></p>`:"";
+  const nameHint=zeigNamen?`<p style="color:var(--muted);margin:0 0 8px"><small>${ic("lock")}Namen siehst nur du hier im Browser – der Bild-Export bleibt anonym ("belegt").</small></p>`:"";
   body.innerHTML=`
     ${nameHint}${warnHtml}
     <div id="wkHScroll" style="overflow-x:auto">
@@ -2582,7 +2611,7 @@ async function exportAvailPNG(){
     try{ if(navigator.clipboard&&window.ClipboardItem)
       await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]); }catch{}
   }catch{ alert("Bild konnte nicht erzeugt werden."); }
-  if(btn){btn.disabled=false;btn.textContent="🖼 Als Bild";}
+  if(btn){btn.disabled=false;btn.innerHTML=ic("image")+"Als Bild";}
 }
 
 /* Dashboard minuetlich auffrischen, damit abgelaufene Termine von selbst
@@ -2597,6 +2626,181 @@ setInterval(()=>{
 
 /* Rote Jetzt-Linie minuetlich nachziehen, ohne neu zu laden. */
 setInterval(()=>{ if(sel===AVAIL&&$("wkBody")&&!$("wkBody").textContent.startsWith("Lade")) renderGrid(); },60000);
+
+/* ========== Ferien & Pruefungen ========== */
+const BL=[["BW","Baden-Württemberg"],["BY","Bayern"],["BE","Berlin"],["BB","Brandenburg"],["HB","Bremen"],["HH","Hamburg"],["HE","Hessen"],
+  ["MV","Mecklenburg-Vorpommern"],["NI","Niedersachsen"],["NW","Nordrhein-Westfalen"],["RP","Rheinland-Pfalz"],["SL","Saarland"],
+  ["SN","Sachsen"],["ST","Sachsen-Anhalt"],["SH","Schleswig-Holstein"],["TH","Thüringen"]];
+const BL_NAME=Object.fromEntries(BL), BL_CODES=new Set(BL.map(b=>b[0]));
+/* Pruefungstermine 2027 (Stand Ende 2026; ohne Gewaehr, Details beim Kultusministerium pruefen). rs=[Bezeichnung,von,bis] */
+const PRUEF_JAHR=2027;
+const PRUEF={
+  BW:{abi:["2027-04-16","2027-05-05"],rs:["Realschulabschluss","2027-04-27","2027-05-05"]},
+  BY:{abi:["2027-04-21","2027-05-13"],rs:["Realschulabschluss","2027-06-22","2027-07-02"]},
+  BE:{abi:["2027-04-07","2027-05-05"],rs:["MSA","2027-04-08","2027-04-15"]},
+  BB:{abi:["2027-04-16","2027-05-10"],rs:["Klasse 10","2027-04-27","2027-05-04"]},
+  HB:{abi:["2027-04-13","2027-05-05"],rs:["MSA","2027-05-12","2027-05-19"]},
+  HH:{abi:["2027-04-13","2027-05-05"],rs:["MSA","2027-04-09","2027-04-14"]},
+  HE:{abi:["2027-04-15","2027-05-05"],rs:["Realschulabschluss","2027-05-10","2027-05-14"]},
+  MV:{abi:["2027-04-16","2027-05-12"],rs:["Mittlere Reife","2027-04-30","2027-05-05"]},
+  NI:{abi:["2027-04-06","2027-05-13"],rs:["Klasse 10","2027-05-10","2027-05-20"]},
+  NW:{abi:["2027-04-13","2027-05-05"],rs:["ZP10","2027-05-11","2027-05-20"]},
+  RP:{abi:["2027-01-12","2027-02-02"],abiNote:"G9/IGS",rs:null,rsNote:"keine zentrale Prüfung"},
+  SL:{abi:["2027-04-13","2027-05-05"],rs:["MBA","2027-02-17","2027-02-23"]},
+  SN:{abi:["2027-04-19","2027-05-11"],rs:["Realschulabschluss","2027-05-10","2027-05-21"]},
+  ST:{abi:["2027-04-13","2027-05-05"],rs:["Realschulabschluss","2027-04-19","2027-04-23"]},
+  SH:{abi:["2027-03-17","2027-05-05"],rs:["MSA","2027-04-14","2027-05-13"]},
+  TH:{abi:["2027-04-16","2027-05-12"],rs:["Realschulabschluss","2027-06-04","2027-06-09"]},
+};
+const ABI_KERN=[["Deutsch","2027-04-27"],["Englisch","2027-04-30"],["Französisch","2027-05-03"],["Mathe","2027-05-05"]];
+
+const lokalHeute=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const tageZwischen=(a,b)=>{ const p=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)}; return Math.round((p(b)-p(a))/864e5); };
+const deKurz=d=>d.slice(8,10)+"."+d.slice(5,7)+".";
+function zeitraum(von,bis){
+  if(!bis||bis===von) return deDate(von);
+  return von.slice(0,7)===bis.slice(0,7) ? von.slice(8,10)+".–"+deDate(bis) : von.slice(8,10)+"."+von.slice(5,7)+".–"+deDate(bis);
+}
+/* Countdown-Pille: "in 12 Tagen" / "läuft" / "vorbei" */
+function countdown(von,bis,heute){
+  const dv=tageZwischen(heute,von), db=tageZwischen(heute,bis||von);
+  if(dv>0) return `<span class="pill ${dv<=30?"warn":"acc"}">in ${dv} Tag${dv===1?"":"en"}</span>`;
+  if(db>=0) return `<span class="pill ok">läuft${db?` · noch ${db} Tag${db===1?"":"e"}`:""}</span>`;
+  return `<span class="pill">vorbei</span>`;
+}
+
+const FER_CK="np_ferien_v1", FER_TTL=12*3600e3;
+const FERST={items:[],ts:0,quelle:"",err:"",busy:false,versucht:false,bl:null,tab:"ferien",jahr:null};
+const FER_URL=y=>`https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&languageIsoCode=DE&validFrom=${y}-01-01&validTo=${y}-12-31`;
+function ferNorm(arr){
+  if(!Array.isArray(arr)) throw new Error("Unerwartete Antwort");
+  return arr.filter(h=>h&&/^\d{4}-\d{2}-\d{2}$/.test(h.startDate)&&/^\d{4}-\d{2}-\d{2}$/.test(h.endDate)).map(h=>{
+    const nm=(h.name||[]).find(n=>n&&n.language==="DE")||(h.name||[])[0]||{};
+    const bl=h.nationwide?BL.map(b=>b[0]):[...new Set((h.subdivisions||[]).map(s=>String(s&&s.code||"").split("-")[1]).filter(c=>BL_CODES.has(c)))];
+    return {von:h.startDate,bis:h.endDate,name:String(nm.text||"Ferien"),bl,g:!!(h.groups&&h.groups.length)};
+  }).filter(x=>x.bl.length);
+}
+function ferCacheRead(){
+  try{ const c=JSON.parse(localStorage.getItem(FER_CK)||"null"); if(c&&Array.isArray(c.items)) return c; }catch{}
+  return null;
+}
+async function ferLoad(){
+  if(FERST.busy) return;
+  FERST.busy=true; FERST.versucht=true; FERST.err="";
+  if(sel===FER&&DB) render();
+  const jahr=+lokalHeute().slice(0,4), jahre=[jahr,jahr+1];
+  try{
+    const teile=await Promise.all(jahre.map(async y=>{
+      const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),12000);
+      try{ const r=await fetch(FER_URL(y),{signal:ctl.signal}); if(!r.ok) throw new Error("HTTP "+r.status); return ferNorm(await r.json()); }
+      finally{ clearTimeout(to); }
+    }));
+    const seen=new Set(), items=[];
+    teile.flat().forEach(x=>{ const k=[x.von,x.bis,x.name,x.bl.join(","),x.g].join("|"); if(!seen.has(k)){ seen.add(k); items.push(x); } });
+    if(!items.length) throw new Error("Keine Ferien-Daten erhalten");
+    FERST.items=items; FERST.ts=Date.now(); FERST.quelle="live";
+    try{ localStorage.setItem(FER_CK,JSON.stringify({ts:FERST.ts,items})); }catch{}
+  }catch(e){
+    const c=ferCacheRead();
+    if(c){ FERST.items=c.items; FERST.ts=c.ts; FERST.quelle="cache"; }
+    FERST.err=(e&&e.name==="AbortError")?"Zeitüberschreitung":(e&&e.message)||"Fehler";
+  }finally{
+    FERST.busy=false;
+    if(sel===FER&&DB&&!widgetMode) render();
+  }
+}
+/* Ferien eines Bundeslands (gruppenspezifische Eintraege nur, wenn es keinen allgemeinen gleichen Namens gibt) */
+function ferListe(c){
+  const l=FERST.items.filter(x=>x.bl.includes(c));
+  const allg=new Set(l.filter(x=>!x.g).map(x=>x.name+"|"+x.von.slice(0,4)));
+  const seen=new Set();
+  return l.filter(x=>!(x.g&&allg.has(x.name+"|"+x.von.slice(0,4)))).filter(x=>{ const k=x.von+"|"+x.bis+"|"+x.name; if(seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a,b)=>a.von.localeCompare(b.von));
+}
+function blOptionen(sel_){
+  return `<option value="all" ${sel_==="all"?"selected":""}>Alle 16 Bundesländer</option>`
+    +BL.map(([c,n])=>`<option value="${c}" ${c===sel_?"selected":""}>${esc(n)}${DB.favBL===c?" (Favorit)":""}</option>`).join("");
+}
+function viewFerien(){
+  if(FERST.bl===null) FERST.bl=BL_CODES.has(DB.favBL)?DB.favBL:"all";
+  const c=FERST.bl, heute=lokalHeute(), fav=DB.favBL===c;
+  const star=`<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>`;
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">${ic("cap")}Ferien &amp; Prüfungen</h2></div>
+    <div class="tabsrow"><div class="tabs">
+      <button data-ftab="ferien" class="${FERST.tab==="ferien"?"active":""}">${ic("sun")}Schulferien</button>
+      <button data-ftab="pruef" class="${FERST.tab==="pruef"?"active":""}">${ic("cap")}Prüfungen ${PRUEF_JAHR}</button></div></div>
+    <div class="fbar">
+      <select id="ferBL" aria-label="Bundesland">${blOptionen(c)}</select>
+      <button id="ferFav" class="favbtn ${fav?"on":""}" ${c==="all"?"disabled":""} title="${c==="all"?"Erst ein Bundesland wählen":fav?"Lieblings-Bundesland entfernen":"Als Lieblings-Bundesland merken (im Tresor)"}">${star}${fav?"Lieblings-Bundesland":"Als Favorit merken"}</button>
+      ${FERST.tab==="ferien"?`<button id="ferReload" ${FERST.busy?"disabled":""}>${ic("refresh")}Aktualisieren</button>`:""}
+    </div>
+    ${FERST.tab==="ferien"?viewFerienTab(c,heute):viewPruefTab(c,heute)}
+  </div>`;
+}
+function ferStatus(){
+  const z=FERST.ts?new Date(FERST.ts).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+  if(FERST.busy) return `<span class="dot"></span>Ferien werden geladen …`;
+  if(FERST.quelle==="live"&&!FERST.err) return `<span class="dot on"></span>Live von openholidaysapi.org · abgerufen ${esc(z)}`;
+  if(FERST.quelle==="cache") return `${ic("warn")}Offline – Zwischenspeicher vom ${esc(z)}${FERST.err?` <small>(${esc(FERST.err)})</small>`:""}`;
+  if(FERST.err) return `<span style="color:var(--bad)">${ic("warn")}Ferien konnten nicht geladen werden: ${esc(FERST.err)}</span>`;
+  return "";
+}
+function viewFerienTab(c,heute){
+  const codes=c==="all"?BL.map(b=>b[0]):[c];
+  const info=`<p class="fnote" style="margin:0 0 10px">${ferStatus()}</p>`;
+  if(!FERST.items.length) return info+(FERST.busy?"":`<div class="empty">Keine Ferien-Daten vorhanden.</div>`);
+  const aktuell=codes.filter(k=>ferListe(k).some(x=>x.von<=heute&&heute<=x.bis)).length;
+  const kopf=`<p style="margin:0 0 10px"><b>${aktuell}</b> von ${codes.length} ${codes.length===1?"Bundesland":"Bundesländern"} ${aktuell===1&&codes.length===1?"hat":"haben"} gerade Ferien.</p>`;
+  const zeilen=codes.map(k=>{
+    const l=ferListe(k), now=l.find(x=>x.von<=heute&&heute<=x.bis), nxt=l.find(x=>x.von>heute);
+    return `<tr class="${DB.favBL===k&&c==="all"?"fav":""}"><td class="nw"><b>${esc(BL_NAME[k])}</b>${DB.favBL===k?` <span class="pill acc">${ic("star")}</span>`:""}</td>
+      <td>${now?`<span class="pill ok">Ferien</span> ${esc(now.name)}<br><small>${zeitraum(now.von,now.bis)}</small>`:`<small>keine Ferien</small>`}</td>
+      <td>${nxt?`${esc(nxt.name)} ${countdown(nxt.von,nxt.bis,heute)}<br><small>${zeitraum(nxt.von,nxt.bis)}</small>`:`<small>–</small>`}</td></tr>`;
+  }).join("");
+  let detail="";
+  if(c!=="all"){
+    const jahre=[...new Set(ferListe(c).map(x=>x.von.slice(0,4)))].sort();
+    if(!jahre.includes(String(FERST.jahr))) FERST.jahr=jahre.includes(heute.slice(0,4))?heute.slice(0,4):jahre[0];
+    const l=ferListe(c).filter(x=>x.von.slice(0,4)===String(FERST.jahr));
+    detail=`<div class="row" style="justify-content:space-between;margin:16px 0 4px"><h3 style="margin:0">Alle Ferien ${esc(BL_NAME[c])}</h3>
+      <select id="ferJahr" style="width:auto" aria-label="Jahr">${jahre.map(y=>`<option ${y===String(FERST.jahr)?"selected":""}>${y}</option>`).join("")}</select></div>
+      <div class="tscroll"><table class="ftab"><tbody>${l.map(x=>`<tr><td>${esc(x.name)}</td><td class="nw">${zeitraum(x.von,x.bis)}</td><td>${countdown(x.von,x.bis,heute)}</td></tr>`).join("")||`<tr><td><small>Keine Einträge für ${esc(FERST.jahr)}.</small></td></tr>`}</tbody></table></div>`;
+  }
+  return info+kopf+`<div class="tscroll"><table class="ftab"><thead><tr><th>Bundesland</th><th>Jetzt</th><th>Nächste Ferien</th></tr></thead><tbody>${zeilen}</tbody></table></div>`+detail;
+}
+function viewPruefTab(c,heute){
+  const codes=c==="all"?BL.map(b=>b[0]):[c];
+  const zeilen=codes.map(k=>{
+    const p=PRUEF[k], fav=DB.favBL===k&&c==="all";
+    const abi=p.abi, rs=p.rs;
+    return `<tr class="${fav?"fav":""}"><td class="nw"><b>${esc(BL_NAME[k])}</b>${DB.favBL===k?` <span class="pill acc">${ic("star")}</span>`:""}</td>
+      <td class="nw">${zeitraum(abi[0],abi[1])}${p.abiNote?` <small>(${esc(p.abiNote)})</small>`:""}</td><td>${countdown(abi[0],abi[1],heute)}</td>
+      <td>${rs?`<b>${esc(rs[0])}</b><br><small class="nw">${zeitraum(rs[1],rs[2])}</small>`:`<small>${esc(p.rsNote||"–")}</small>`}</td>
+      <td>${rs?countdown(rs[1],rs[2],heute):""}</td></tr>`;
+  }).join("");
+  return `<div class="tscroll"><table class="ftab"><thead><tr><th>Bundesland</th><th>Abitur ${PRUEF_JAHR}</th><th>Countdown</th><th>Realschulabschluss / MSA</th><th>Countdown</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+    <p class="fnote">${ic("warn")}Stand Ende 2026 – bitte Details beim jeweiligen Kultusministerium prüfen.</p>
+    <div class="card" style="margin:14px 0 0;background:var(--panel2)"><h3>Gemeinsame Abitur-Kerntermine ${PRUEF_JAHR}</h3>
+      <div class="row">${ABI_KERN.map(([f,d])=>`<span class="pill">${esc(f)} · ${deDate(d)} ${countdown(d,d,heute)}</span>`).join("")}</div></div>`;
+}
+function mountFerien(){
+  const $r=()=>{ if(sel===FER&&DB) render(); };
+  document.querySelectorAll("[data-ftab]").forEach(b=>b.onclick=()=>{ FERST.tab=b.dataset.ftab; $r(); });
+  const bl=$("ferBL"); if(bl) bl.onchange=()=>{ FERST.bl=bl.value; $r(); };
+  const yr=$("ferJahr"); if(yr) yr.onchange=()=>{ FERST.jahr=yr.value; $r(); };
+  const fv=$("ferFav"); if(fv) fv.onclick=async()=>{
+    const c=FERST.bl; if(c==="all") return;
+    if(DB.favBL===c) delete DB.favBL; else DB.favBL=c;
+    await save(); $r(); };
+  const rl=$("ferReload"); if(rl) rl.onclick=()=>{ ferLoad(); };
+  /* Beim ersten Oeffnen: Zwischenspeicher sofort zeigen, bei veraltetem/fehlendem Stand live nachladen */
+  if(!FERST.items.length){
+    const c=ferCacheRead(); if(c){ FERST.items=c.items; FERST.ts=c.ts; FERST.quelle="cache"; $r(); return; }
+  }
+  if(FERST.tab==="ferien"&&!FERST.busy&&!FERST.versucht&&(Date.now()-FERST.ts>FER_TTL||!FERST.items.length)) ferLoad();
+}
+
 $("availBtn").onclick=()=>{ sel=AVAIL; render(); };
 $("earnBtn").onclick=()=>{ sel=EARN; render(); };
 $("icsInput").onchange=async e=>{
@@ -2614,7 +2818,7 @@ $("icsInput").onchange=async e=>{
 function importModal(evs,label){
   const j=jobCfg();
   const opts=students().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")
-    +`<option value="${JOB}">🌸 ${esc(j.name)}</option>`;
+    +`<option value="${JOB}">${esc(j.name)}</option>`;
   const rows=evs.map((e,i)=>{
     const dup=students().some(s=>hasSession(s,e))||hasJob(e), m=matchStudent(e.summary,e.guests);
     return `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0">
