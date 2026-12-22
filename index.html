@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutoring-Dashboard</title>
 <!-- Favicon inline, damit es auch beim Öffnen als Datei (file://) erscheint -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20width=%2264%22%20height=%2264%22>%20<defs>%20<linearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22>%20<stop%20offset=%220%22%20stop-color=%22%2314b8a6%22/>%20<stop%20offset=%221%22%20stop-color=%22%230f766e%22/>%20</linearGradient>%20</defs>%20<rect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22url%28%23g%29%22/>%20<path%20d=%22M32%2014%2059%2026%2032%2038%205%2026z%22%20fill=%22%23fff%22/>%20<path%20d=%22M17%2031.5V42c0%204.1%206.7%207.4%2015%207.4s15-3.3%2015-7.4V31.5L32%2040z%22%20fill=%22%23fff%22%20opacity=%22.72%22/>%20<path%20d=%22M55.5%2028v12%22%20stroke=%22%23fff%22%20stroke-width=%222.8%22%20stroke-linecap=%22round%22/>%20<circle%20cx=%2255.5%22%20cy=%2244.5%22%20r=%223.4%22%20fill=%22%23fff%22/>%20</svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20width=%2264%22%20height=%2264%22>%20<defs>%20<linearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22>%20<stop%20offset=%220%22%20stop-color=%22%230f766e%22/>%20<stop%20offset=%221%22%20stop-color=%22%230b3b37%22/>%20</linearGradient>%20</defs>%20<rect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22url%28%23g%29%22/>%20<path%20d=%22M32%2014%2059%2026%2032%2038%205%2026z%22%20fill=%22%23fff%22/>%20<path%20d=%22M17%2031.5V42c0%204.1%206.7%207.4%2015%207.4s15-3.3%2015-7.4V31.5L32%2040z%22%20fill=%22%23fff%22%20opacity=%22.72%22/>%20<path%20d=%22M55.5%2028v12%22%20stroke=%22%23fff%22%20stroke-width=%222.8%22%20stroke-linecap=%22round%22/>%20<circle%20cx=%2255.5%22%20cy=%2244.5%22%20r=%223.4%22%20fill=%22%23fff%22/>%20</svg>">
 <link rel="apple-touch-icon" href="icon.png">
 <!-- Web-App (Safari: Teilen > Zum Dock hinzufügen; Chrome/Edge: Installieren) -->
 <meta name="application-name" content="Tutoring-Dashboard">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0b0f14">
 <meta name="color-scheme" content="light dark">
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tutoring-Dashboard%22%2C%22short_name%22%3A%22Nachhilfe%22%2C%22start_url%22%3A%22.%2Findex.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f14%22%2C%22theme_color%22%3A%22%230b0f14%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22icon.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%252064%252064%2522%2520width%3D%252264%2522%2520height%3D%252264%2522%3E%2520%3Cdefs%3E%2520%3ClinearGradient%2520id%3D%2522g%2522%2520x1%3D%25220%2522%2520y1%3D%25220%2522%2520x2%3D%25220%2522%2520y2%3D%25221%2522%3E%2520%3Cstop%2520offset%3D%25220%2522%2520stop-color%3D%2522%252314b8a6%2522%2F%3E%2520%3Cstop%2520offset%3D%25221%2522%2520stop-color%3D%2522%25230f766e%2522%2F%3E%2520%3C%2FlinearGradient%3E%2520%3C%2Fdefs%3E%2520%3Crect%2520width%3D%252264%2522%2520height%3D%252264%2522%2520rx%3D%252215%2522%2520fill%3D%2522url%2528%2523g%2529%2522%2F%3E%2520%3Cpath%2520d%3D%2522M32%252014%252059%252026%252032%252038%25205%252026z%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3Cpath%2520d%3D%2522M17%252031.5V42c0%25204.1%25206.7%25207.4%252015%25207.4s15-3.3%252015-7.4V31.5L32%252040z%2522%2520fill%3D%2522%2523fff%2522%2520opacity%3D%2522.72%2522%2F%3E%2520%3Cpath%2520d%3D%2522M55.5%252028v12%2522%2520stroke%3D%2522%2523fff%2522%2520stroke-width%3D%25222.8%2522%2520stroke-linecap%3D%2522round%2522%2F%3E%2520%3Ccircle%2520cx%3D%252255.5%2522%2520cy%3D%252244.5%2522%2520r%3D%25223.4%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tutoring-Dashboard%22%2C%22short_name%22%3A%22Nachhilfe%22%2C%22start_url%22%3A%22.%2Findex.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f14%22%2C%22theme_color%22%3A%22%230b0f14%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22icon.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%252064%252064%2522%2520width%3D%252264%2522%2520height%3D%252264%2522%3E%2520%3Cdefs%3E%2520%3ClinearGradient%2520id%3D%2522g%2522%2520x1%3D%25220%2522%2520y1%3D%25220%2522%2520x2%3D%25220%2522%2520y2%3D%25221%2522%3E%2520%3Cstop%2520offset%3D%25220%2522%2520stop-color%3D%2522%25230f766e%2522%2F%3E%2520%3Cstop%2520offset%3D%25221%2522%2520stop-color%3D%2522%25230b3b37%2522%2F%3E%2520%3C%2FlinearGradient%3E%2520%3C%2Fdefs%3E%2520%3Crect%2520width%3D%252264%2522%2520height%3D%252264%2522%2520rx%3D%252215%2522%2520fill%3D%2522url%2528%2523g%2529%2522%2F%3E%2520%3Cpath%2520d%3D%2522M32%252014%252059%252026%252032%252038%25205%252026z%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3Cpath%2520d%3D%2522M17%252031.5V42c0%25204.1%25206.7%25207.4%252015%25207.4s15-3.3%252015-7.4V31.5L32%252040z%2522%2520fill%3D%2522%2523fff%2522%2520opacity%3D%2522.72%2522%2F%3E%2520%3Cpath%2520d%3D%2522M55.5%252028v12%2522%2520stroke%3D%2522%2523fff%2522%2520stroke-width%3D%25222.8%2522%2520stroke-linecap%3D%2522round%2522%2F%3E%2520%3Ccircle%2520cx%3D%252255.5%2522%2520cy%3D%252244.5%2522%2520r%3D%25223.4%2522%2520fill%3D%2522%2523fff%2522%2F%3E%2520%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
 <style>
 :root{
   /* Tiefes Graphit + Petrol/Smaragd. --accent = Flaechen (Buttons, aktiver Reiter), --acc = Linien/Text/Diagramme */
@@ -151,6 +151,11 @@ details.menu>summary:hover,details.menu[open]>summary{background:var(--panel2);c
 .menubox button,.menubox a{border:none;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font:inherit;cursor:pointer}
 .menubox button:hover,.menubox a:hover{background:var(--panel2)}
 .menubox button.primary{background:var(--accent);color:#fff}
+/* Kopfzeile auf mittelbreiten Fenstern einzeilig: erst Zusatztexte, dann Abstaende, dann Reiter-Icons sparen */
+.nav button{white-space:nowrap}
+@media(max-width:1600px){header .hl{display:none}header .brand .ic,header>button>.ic{margin-right:0}header .brand{margin-right:4px}}
+@media(max-width:1200px){header{padding:8px 10px;gap:2px}.nav{gap:0}.nav button{padding:6px 7px;font-size:13.5px}header>button,details.menu>summary{padding:6px 7px}}
+@media(min-width:721px) and (max-width:1020px){.nav .ic{display:none}.nav button{padding:6px;font-size:13px}header>button,details.menu>summary{padding:6px 5px}}
 /* ruhige Übersicht */
 .kpi4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px}
 .kpi4>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -163,6 +168,12 @@ details.menu>summary:hover,details.menu[open]>summary{background:var(--panel2);c
 .dash2 .card{padding:20px 22px;border-radius:16px;margin:0}
 .dash2 .card h3{font-weight:600;margin-bottom:10px}
 .dash2 .list>div{padding:10px 0;border-top:1px solid var(--line)}.dash2 .list>div:first-child{border-top:none}
+/* Steuern: Fortschrittsbalken + Spickzettel */
+.prog{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:4px}
+.prog>i{display:block;height:100%;background:var(--acc)}
+.prog>i.warn{background:var(--warn)}.prog>i.bad{background:var(--bad)}
+.tipps summary{cursor:pointer}.tipps summary h3{display:inline;margin:0}
+.tipps ul{margin:12px 0 6px;padding-left:20px}.tipps li{margin-bottom:6px}
 /* Ferien & Pruefungen */
 .ftab{width:100%;border-collapse:collapse;font-size:14px}
 .ftab th{font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
@@ -192,7 +203,7 @@ body.widget main{max-width:420px;padding:10px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M8.5 7.5h7"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/></symbol><symbol id="i-euro" viewBox="0 0 24 24"><path d="M18 6.5a7 7 0 1 0 0 11"/><path d="M4 10h9M4 14h9"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol><symbol id="i-calgrid" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C10.5 7 10.8 4 12 3c1.2 1 1.5 4 0 6.8zM12 14.2c1.5 2.8 1.2 5.8 0 6.8-1.2-1-1.5-4 0-6.8zM9.8 12C7 10.5 4 10.8 3 12c1 1.2 4 1.5 6.8 0zM14.2 12c2.8-1.5 5.8-1.2 6.8 0-1 1.2-4 1.5-6.8 0z"/></symbol><symbol id="i-widget" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-glasses" viewBox="0 0 24 24"><circle cx="6.5" cy="14.5" r="3.5"/><circle cx="17.5" cy="14.5" r="3.5"/><path d="M10 14.5h4M3 14.5l1.5-7M21 14.5l-1.5-7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.3v.1"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 5v3.5h3.5"/><path d="M4 13a8 8 0 0 0 14.5 4M20 19v-3.5h-3.5"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4.5 4.5"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.8V16c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.2"/><path d="M21.5 9.5V15"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M8.5 7.5h7"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/></symbol><symbol id="i-euro" viewBox="0 0 24 24"><path d="M18 6.5a7 7 0 1 0 0 11"/><path d="M4 10h9M4 14h9"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol><symbol id="i-calgrid" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3 13h18M12 11.8v2.4"/></symbol><symbol id="i-widget" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-glasses" viewBox="0 0 24 24"><circle cx="6.5" cy="14.5" r="3.5"/><circle cx="17.5" cy="14.5" r="3.5"/><path d="M10 14.5h4M3 14.5l1.5-7M21 14.5l-1.5-7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.3v.1"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 5v3.5h3.5"/><path d="M4 13a8 8 0 0 0 14.5 4M20 19v-3.5h-3.5"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4.5 4.5"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.8V16c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.2"/><path d="M21.5 9.5V15"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol></defs></svg>
 
 <!-- ============ SPERRBILDSCHIRM ============ -->
 <div id="lock">
@@ -236,20 +247,20 @@ body.widget main{max-width:420px;padding:10px}
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
 <header>
-  <span class="brand" id="homeBtn"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Tutoring-Dashboard</span>
+  <span class="brand" id="homeBtn" title="Übersicht"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="hl">Tutoring-Dashboard</span></span>
   <nav id="nav" class="nav">
     <button data-nav="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Übersicht</button>
     <button data-nav="stud"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Schüler</button>
     <button data-nav="earn" id="earnBtn" title="Einnahmen im Überblick"><svg class="ic" aria-hidden="true"><use href="#i-euro"/></svg>Einnahmen</button>
     <button data-nav="tax" id="taxNavBtn" title="Steuer-Schätzung"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>Steuern</button>
     <button data-nav="avail" id="availBtn" title="Wochenverfügbarkeit anzeigen"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg>Verfügbarkeit</button>
-    <button data-nav="job" id="jobNavBtn"><svg class="ic" aria-hidden="true"><use href="#i-flower"/></svg><span id="jobNavName">Nebentätigkeit</span></button>
+    <button data-nav="job" id="jobNavBtn"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"/></svg><span id="jobNavName">Nebentätigkeit</span></button>
     <button data-nav="ferien" id="ferNavBtn" title="Schulferien &amp; Prüfungstermine aller Bundesländer"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>Ferien &amp; Prüfungen</button>
   </nav>
   <span class="sp"></span>
-  <button id="calBtn" title="Termine aus Kalender-Datei (.ics) importieren"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg>Kalender</button>
-  <button id="widgetBtn" title="Kompakter Widget-Modus (auch über #widget in der Adresse)"><svg class="ic" aria-hidden="true"><use href="#i-widget"/></svg>Widget</button>
-  <button id="lockNow"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Sperren</button>
+  <button id="calBtn" title="Termine aus Kalender-Datei (.ics) importieren"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg><span class="hl">Kalender</span></button>
+  <button id="widgetBtn" title="Kompakter Widget-Modus (auch über #widget in der Adresse)"><svg class="ic" aria-hidden="true"><use href="#i-widget"/></svg><span class="hl">Widget</span></button>
+  <button id="lockNow" title="Sperren"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span class="hl">Sperren</span></button>
   <details class="menu" id="moreMenu"><summary title="Weitere Funktionen" aria-label="Weitere Funktionen"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></summary>
     <div class="menubox">
       <button id="discreetBtn" title="Namen ausblenden (nur Kürzel)"><svg class="ic" aria-hidden="true"><use href="#i-glasses"/></svg>Diskret</button>
@@ -490,7 +501,7 @@ function viewWidget(){
     <div class="tile"><span class="lbl">Nächster Termin</span><br>${nxt?`<b>${nxt.datum===heute?"Heute":deDate(nxt.datum).slice(0,6)} ${esc(nxt.uhrzeit||"")}</b><br><small>${esc(dispName(nxt.s))} · ${nxt.dauer||60} min</small>`:`<small>Keine geplanten Termine</small>`}</div>
     <div class="tile"><span class="lbl">Heute</span>
       <div class="list" style="margin-top:6px">${tod.length||jt.length?tod.map(x=>row(`${esc(x.uhrzeit||"")} ${esc(dispName(x.s))}`,`${x.dauer||60} min`,x,`s|${x.s.id}|${x.id}`)).join("")
-        +jt.map(x=>row(`${ic("flower")}${esc(jobCfg().name)}`,`${x.dauer||60} min`,x,`j|${x.id}`)).join(""):`<small>Keine Stunden heute</small>`}</div></div>
+        +jt.map(x=>row(`${ic("briefcase")}${esc(jobCfg().name)}`,`${x.dauer||60} min`,x,`j|${x.id}`)).join(""):`<small>Keine Stunden heute</small>`}</div></div>
     <div class="two"><div class="tile"><span class="lbl">Verdient</span><br><b>${eur(summe(p))}</b><br><small>offen ${eur(summe(p.filter(x=>!x.bezahlt)))}</small></div>
       <div class="tile"><span class="lbl">Gewinn</span><br><b style="color:${g<0?"var(--bad)":"var(--ok)"}">${eur(g)}</b></div></div>
     <div class="row"><button class="primary" id="widgetOff" style="flex:1">Zur Vollansicht</button><button id="widgetLock" title="Sperren" aria-label="Sperren">${ic("lock")}</button></div></div>`;
@@ -969,7 +980,7 @@ function viewIncome(){
     ${(()=>{ const jc=jobCfg(), jp=jobs().filter(filt);
       if(!jobs().length) return "";
       return `<div class="row" style="justify-content:space-between;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
-        <span>${ic("flower")}<a href="#" data-s="${JOB}">${esc(jc.name)}</a> <small>(nicht in den Nachhilfe-Zahlen)</small><br>
+        <span>${ic("briefcase")}<a href="#" data-s="${JOB}">${esc(jc.name)}</a> <small>(nicht in den Nachhilfe-Zahlen)</small><br>
           <small>${jp.length} Einsätze · ${stdFmt(zeitstunden(jp))} h</small></span>
         <span style="text-align:right"><b>${eur(summe(jp))}</b><br>
           <small>Gesamt ${labelP}: <b>${eur(summe(p)+summe(jp))}</b></small></span>
@@ -1005,7 +1016,7 @@ function viewIncome(){
         </div>
         <div class="row" style="justify-content:space-between;gap:12px;padding-left:92px">
           <small>${v.sess.length} Std · ${stdFmt(zeitstunden(v.sess))} h · Nachhilfe ${eur(su)}</small>
-          ${v.job.length?`<small>${ic("flower")}${v.job.length} Einsätze · ${stdFmt(zeitstunden(v.job))} h · ${jc.name} ${eur(ju)}</small>`:""}
+          ${v.job.length?`<small>${ic("briefcase")}${v.job.length} Einsätze · ${stdFmt(zeitstunden(v.job))} h · ${jc.name} ${eur(ju)}</small>`:""}
         </div>
       </div>`;
     }).join("")}</div></div>`; })():""}`;
@@ -1112,11 +1123,84 @@ function taxCalc(y){
   jobs().filter(x=>!x.bezahlt&&(x.datum||"").startsWith(y)).forEach(x=>offen+=+x.preis||0);
   const vor=num(c.vor), sonst=num(c.sonst), vorsorge=num(c.vorsorge), kist=num(c.kist);
   const gewinn=st.gewT, zvE=Math.max(0,Math.floor(gewinn+sonst-vorsorge));
-  const est=estTarif(zvE), kirche=Math.round(est*kist)/100, gesamt=est+kirche, diff=gesamt-vor;
-  return {st,nh,job,offen,vor,sonst,vorsorge,kist,gewinn,zvE,est,kirche,gesamt,diff};
+  /* 2027-Entwurf: Naeherung, nur ab 2027 und nur wenn eingeschaltet: Tarif 2026 um die Anhebung des Grundfreibetrags verschoben */
+  const entwurf=+y>=2027&&!!c.entwurf27;
+  const est=estTarif(entwurf?zvE-(GFB_2027E-GFB_2026):zvE), kirche=Math.round(est*kist)/100, gesamt=est+kirche, diff=gesamt-vor;
+  const satz=zvE>0?gesamt/zvE*100:0, ruecklage=r2(Math.max(0,diff)/12);
+  return {st,nh,job,offen,vor,sonst,vorsorge,kist,gewinn,zvE,est,kirche,gesamt,diff,entwurf,satz,ruecklage};
+}
+const GFB_2026=12348, GFB_2027E=12564;
+/* Homeoffice-Tagespauschale: Kalendertage mit stattgefundener Nachhilfe (nicht abgesagt, nicht "nicht anwesend", nicht in der Zukunft) */
+const HO_KAT="Homeoffice-Pauschale", HO_SATZ=6, HO_MAX=210;
+function homeofficeTage(y){
+  const tage=new Set();
+  students().forEach(s=>(s.sessions||[]).forEach(x=>{
+    if((x.datum||"").startsWith(y)&&(x.status==="erledigt"||(x.status==="geplant"&&istVorbei(x)))) tage.add(x.datum); }));
+  return tage.size;
+}
+const hoVorhanden=y=>expenses().filter(x=>x.kategorie===HO_KAT&&(x.datum||"").startsWith(y));
+async function hoEintragen(){
+  const y=earnYear, tage=Math.min(homeofficeTage(y),HO_MAX), jetzt=today();
+  if(!tage||hoVorhanden(y).length||y>jetzt.slice(0,4)) return;      // nie doppelt verbuchen
+  expenses().push({id:uid(),datum:y===jetzt.slice(0,4)?jetzt:y+"-12-31",kategorie:HO_KAT,
+    beschreibung:`Homeoffice-Pauschale: ${tage} Tage × ${HO_SATZ} €`,betrag:tage*HO_SATZ});
+  await save(); render();
+}
+function viewHomeoffice(y){
+  const roh=homeofficeTage(y), tage=Math.min(roh,HO_MAX), da=hoVorhanden(y);
+  return `<div class="card"><h3>${ic("home")}Homeoffice-Pauschale ${y}</h3>
+    <p style="margin:0 0 8px"><b id="hoInfo">${roh} Tage</b> mit Nachhilfe-Terminen → <b>${eur(tage*HO_SATZ)}</b>
+      <small>(${tage} × ${HO_SATZ} €, max. ${HO_MAX} Tage = ${eur(HO_MAX*HO_SATZ)})</small></p>
+    <div class="row"><button type="button" class="primary" id="hoAdd" ${!tage||da.length?"disabled":""}>Als Homeoffice-Ausgabe eintragen</button>
+      ${da.length?`<span class="pill ok">${ic("check")}Für ${y} schon eingetragen: ${eur(da.reduce((a,x)=>a+num(x.betrag),0))}</span>`:""}</div>
+    <p><small>Zählt nur Tage, an denen du überwiegend zu Hause gearbeitet hast (nicht bei Unterricht außer Haus) – bitte prüfen.
+      Am besten zum Jahresende eintragen; zum Aktualisieren den alten Eintrag unter „Ausgaben“ löschen.</small></p></div>`;
+}
+/* Schwellen: Geringfuegigkeitsgrenze pro Jahr (x 12) fuer die RV-Pflicht selbststaendiger Lehrkraefte */
+const KU_GRENZE=25000, MINIJOB_JAHR={2023:6240,2024:6456,2025:6672,2026:7236,2027:7596};
+const minijobGrenze=y=>MINIJOB_JAHR[y]||(+y>2027?MINIJOB_JAHR[2027]:MINIJOB_JAHR[2023]);
+const umsatzNachhilfe=y=>r2(paidIncome().filter(x=>x.quelle==="Nachhilfe"&&x.bezahltAm.startsWith(y)).reduce((a,x)=>a+x.betrag,0));
+function balken(wert,grenze,label){
+  const p=Math.max(0,Math.min(100,wert/grenze*100)), kl=wert>grenze?"bad":p>=80?"warn":"";
+  return `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><small>${label}</small><small><b>${eur(wert)}</b> von ${eur(grenze)}</small></div>
+    <div class="prog" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i class="${kl}" style="width:${p.toFixed(1)}%"></i></div></div>`;
+}
+function viewSchwellen(t,y){
+  const vj=umsatzNachhilfe(String(+y-1)), um=r2(t.nh), gew=r2(t.nh-t.st.expT), g=minijobGrenze(+y), ueber=gew>g;
+  return `<div class="card"><h3>${ic("warn")}Schwellen-Checks ${y}</h3>
+    <b>Kleinunternehmer-Grenze</b> <span class="pill ${vj>KU_GRENZE?"bad":"ok"}" id="kuStatus">${vj>KU_GRENZE?"Vorjahr über der Grenze":"Vorjahr unter der Grenze"}</span>
+    ${balken(vj,KU_GRENZE,`Umsatz ${+y-1} (entscheidet über ${y})`)}
+    ${balken(um,KU_GRENZE,`Umsatz ${y} (entscheidet über ${+y+1})`)}
+    <p><small>Es zählt der <b>Umsatz</b>, nicht der Gewinn. Im laufenden Jahr gilt zusätzlich die Grenze von 100.000 €. Berechnet aus bezahlter Nachhilfe im Tresor.</small></p>
+    <div style="border-top:1px solid var(--line);padding-top:10px">
+      <b>Rentenversicherungspflicht (§ 2 SGB VI)</b> <span class="pill ${ueber?"bad":"ok"}" id="rvStatus">${ueber?"Gewinn über Minijob-Grenze":"Gewinn unter Minijob-Grenze"}</span>
+      ${balken(gew,g,`Gewinn aus Nachhilfe ${y} (bezahlt − Ausgaben)`)}
+      ${ueber?`<p>${ic("warn")}<b>Selbstständige Lehrkräfte sind dann in der Regel rentenversicherungspflichtig</b> (ohne eigene versicherungspflichtige Angestellte).
+        Meldung bei der Deutschen Rentenversicherung <b>innerhalb von 3 Monaten</b> nach Beginn der Pflicht.</p>`
+        :`<p><small>Noch ${eur(g-gew)} bis zur Grenze. Wird sie überschritten: Meldung bei der Deutschen Rentenversicherung innerhalb von 3 Monaten.</small></p>`}
+      <p><small>Grenze ${eur(g)} im Jahr (${eur(g/12)}/Monat)${+y>2027?", Stand 2027":""}.
+        ${t.job>0?`Nebentätigkeit (${eur(t.job)}) ist nicht mitgerechnet – falls sie selbstständig ist, zählt sie dazu.`:""}
+        Übergangsregelung für Lehrkräfte bei Bildungsträgern (§ 127 SGB IV) läuft am <b>31.12.2027</b> aus.</small></p>
+    </div></div>`;
+}
+let tippsOffen=false;
+function viewSpickzettel(){
+  return `<details class="card tipps" id="taxTipps" ${tippsOffen?"open":""}><summary><h3>${ic("book")}2027-Spickzettel &amp; Absetz-Tipps</h3></summary>
+    <ul>
+      <li><b>Übungsleiterpauschale:</b> 3.300 € pro Jahr steuerfrei für nebenberuflichen Unterricht bei Schul-AGs, Vereinen oder VHS (nicht für private Nachhilfe).</li>
+      <li><b>Minijob ab 2027:</b> bis 633 € pro Monat.</li>
+      <li><b>E-Rechnung 2027:</b> Kleinunternehmer müssen keine E-Rechnungen ausstellen, an Privatkunden ebenfalls nicht. Empfangen können musst du sie.</li>
+      <li><b>Software aus dem Ausland</b> (z. B. Claude, Miro): Bei Leistungen an Unternehmer kann nach § 13b UStG Umsatzsteuer bei dir anfallen – auch als Kleinunternehmer. Rechnungen prüfen.</li>
+      <li><b>Internet/Handy:</b> oft 20 % beruflich ansetzbar (höchstens ca. 20 € im Monat ohne Einzelnachweis).</li>
+      <li><b>Kontoführung:</b> ca. 16 € pauschal (übliche Werbungskosten-Pauschale; bei einem Geschäftskonto die tatsächlichen Kosten).</li>
+      <li><b>Technik bis 800 € netto:</b> im Kaufjahr sofort absetzbar.</li>
+      <li><b>Fachliteratur:</b> Schulbücher, Fachbücher, Arbeitshefte.</li>
+      <li><b>Jahresende (Zuflussprinzip):</b> Es zählt, wann Geld ankommt bzw. abfließt. Zahlungen im Januar zählen ins neue Jahr; geplante Anschaffungen vor dem 31.12. bezahlen. (10-Tage-Regel bei regelmäßigen Zahlungen beachten.)</li>
+    </ul>
+    <p><small>Orientierung, ersetzt keine Steuerberatung. Stand Ende 2026.</small></p></details>`;
 }
 function viewTax(){
-  const y=earnYear, ys=new Set([today().slice(0,4),y]);
+  const y=earnYear, ys=new Set([today().slice(0,4),String(+today().slice(0,4)+1),y]);   // Folgejahr fuer die Vorschau
   paidIncome().forEach(x=>ys.add(x.bezahltAm.slice(0,4))); expenses().forEach(x=>x.datum&&ys.add(x.datum.slice(0,4)));
   const t=taxCalc(y), c=taxCfg(y), col=v=>v<0?"var(--bad)":"var(--ok)";
   const inp=([k,l])=>`<div><label>${l}</label><input type="number" step="0.01" min="0" data-tax="${k}" value="${esc(c[k]??(k==="vor"?"":0))}" placeholder="0"></div>`;
@@ -1140,19 +1224,26 @@ function viewTax(){
     <p><small>Wird pro Jahr im verschlüsselten Tresor gespeichert.</small></p>
   </div>
   <div class="card"><h3>Schätzung</h3>
+    ${+y>=2027?`<label class="chk"><input type="checkbox" id="tax27" ${t.entwurf?"checked":""}> 2027-Entwurf (Grundfreibetrag ${GFB_2027E.toLocaleString("de-DE")} € statt ${GFB_2026.toLocaleString("de-DE")} €)</label>
+    <p><small>${ic("warn")}Das Gesetz ist Ende 2026 noch im Verfahren; rechtlich gilt aktuell noch der Tarif 2026. Näherung: nur der Grundfreibetrag-Zuwachs wird berücksichtigt.</small></p>`:""}
     <table class="mtab">
       <tr><td>Gewinn</td><td>${eur(t.gewinn)}</td></tr>
       <tr><td>+ sonstige Einkünfte</td><td>${eur(t.sonst)}</td></tr>
       <tr><td>− Vorsorge-/Sonderausgaben</td><td>${eur(t.vorsorge)}</td></tr>
       <tr><td><b>Zu versteuerndes Einkommen (gerundet)</b></td><td><b>${eur(t.zvE)}</b></td></tr>
-      <tr><td>Einkommensteuer (§ 32a EStG 2026)</td><td>${eur(t.est)}</td></tr>
+      <tr><td>Einkommensteuer (${t.entwurf?"2027-Entwurf, Näherung":"§ 32a EStG 2026"})</td><td>${eur(t.est)}</td></tr>
       <tr><td>Kirchensteuer (${t.kist} %)</td><td>${eur(t.kirche)}</td></tr>
       <tr><td>− bereits geleistete Vorauszahlungen</td><td>${eur(t.vor)}</td></tr>
     </table>
     <div class="kpi" style="margin-top:12px"><div><small>${t.diff>=0?"Voraussichtliche Nachzahlung":"Voraussichtliche Erstattung"}</small>
-      <b id="taxResult" style="color:${t.diff>0?"var(--bad)":"var(--ok)"}">${eur(Math.abs(t.diff))}</b></div></div>
-    <p><small>${ic("warn")}Grobe Schätzung (Einzelveranlagung), ersetzt keine Steuerberatung. Ohne Solidaritätszuschlag, Freibeträge für Kinder, Gewerbesteuer und Umsatzsteuer; Tarif 2026 für alle Jahre.</small></p>
-  </div>`;
+      <b id="taxResult" style="color:${t.diff>0?"var(--bad)":"var(--ok)"}">${eur(Math.abs(t.diff))}</b></div>
+      <div><small>Effektiver Steuersatz</small><b id="taxRate">${t.satz.toFixed(1).replace(".",",")} %</b><small>Steuer ÷ zu versteuerndes Einkommen</small></div>
+      <div><small>Empfohlene Rücklage pro Monat</small><b id="taxReserve">${eur(t.ruecklage)}</b><small>offene Nachzahlung ÷ 12</small></div></div>
+    <p><small>${ic("warn")}Grobe Schätzung (Einzelveranlagung), ersetzt keine Steuerberatung. Ohne Solidaritätszuschlag, Freibeträge für Kinder, Gewerbesteuer und Umsatzsteuer; ${t.entwurf?"Näherung zum 2027-Entwurf":"Tarif 2026 für alle Jahre"}.</small></p>
+  </div>
+  ${viewSchwellen(t,y)}
+  ${viewHomeoffice(y)}
+  ${viewSpickzettel()}`;
 }
 
 /* ---------- Ausgaben, Jahresauswertung, Steuer-Export ---------- */
@@ -1383,7 +1474,7 @@ function viewJobs(){
   const offen=list.filter(x=>!x.bezahlt);
   const mon={};list.forEach(x=>{const k=x.datum.slice(0,7);(mon[k] ||= []).push(x)});
   return `<div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <h2 style="margin:0">${ic("flower")}${esc(j.name)}</h2>
+      <h2 style="margin:0">${ic("briefcase")}${esc(j.name)}</h2>
       <div class="row"><button class="primary" id="newJob">+ Eintrag</button><button id="jobSettings">Einstellungen</button></div>
     </div>
     <div class="card">
@@ -1622,6 +1713,9 @@ function bind(){
   document.querySelectorAll("[data-eday]").forEach(b=>b.onclick=()=>{ eDay=b.dataset.eday; render(); });
   const ysel=$("yearSel"); if(ysel) ysel.onchange=()=>{earnYear=ysel.value;render()};
   on("taxExport",taxExport);
+  on("hoAdd",hoEintragen);
+  const t27=$("tax27"); if(t27) t27.onchange=async()=>{ ((DB.taxYears ||= {})[earnYear] ||= {}).entwurf27=t27.checked; await save(); render(); };
+  const tt=$("taxTipps"); if(tt) tt.ontoggle=()=>{ tippsOffen=tt.open; };
   document.querySelectorAll("[data-tax]").forEach(e=>e.onchange=async()=>{
     ((DB.taxYears ||= {})[earnYear] ||= {})[e.dataset.tax]=e.dataset.tax==="kist"?e.value:r2(num(e.value));
     await save(); render(); });
